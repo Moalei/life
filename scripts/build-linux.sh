@@ -21,12 +21,14 @@ docker run --rm \
     cd /build
     npm ci --no-audit --no-fund
     npx tauri build --bundles appimage deb
-    rm -rf /out/* && cp src-tauri/target/release/bundle/appimage/*.AppImage src-tauri/target/release/bundle/deb/*.deb /out/
+    # the target folder is kept between builds, so take only this version'"'"'s files
+    V=$(node -p "require(\"./package.json\").version")
+    rm -rf /out/* && cp "src-tauri/target/release/bundle/appimage/Life_${V}_amd64.AppImage" "src-tauri/target/release/bundle/deb/Life_${V}_amd64.deb" /out/
   '
 mkdir -p release
 CID=$(docker create -v life-linux-out:/out "$IMAGE")
 docker cp "$CID":/out/. release/
 docker rm "$CID" >/dev/null
-for f in release/*.AppImage; do [ -e "$f" ] && mv "$f" "release/Life-$VERSION-linux-x86_64.AppImage"; done
+mv "release/Life_${VERSION}_amd64.AppImage" "release/Life-$VERSION-linux-x86_64.AppImage"
 chmod +x release/*.AppImage 2>/dev/null || true
 ls -lh release/

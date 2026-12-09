@@ -24,7 +24,8 @@ import SettingsPage from './pages/Settings'
 import { ConfirmHost, SnackHost } from './components/Overlays'
 import { ImportHost, checkSyncFolder } from './components/DataSettings'
 import { flushSave, onSaveError, takeStartupWarning } from './lib/persist'
-import { desktop, isDesktop, openExternal } from './lib/platform'
+import { desktop, isDesktop, modKey, openExternal } from './lib/platform'
+import TitleBar from './components/TitleBar'
 import { say } from './lib/dialog'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
@@ -123,7 +124,7 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setPalette((p) => !p)
-      }
+      } else if (e.key === 'Escape') setNavOpen(false)
     }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
@@ -132,8 +133,9 @@ export default function App() {
   useEffect(() => setNavOpen(false), [path])
 
   const enabled = NAV.filter((n) => n.id === 'home' || settings.modules[n.id as ModuleId])
+  const closeNav = () => setNavOpen(false)
   const link = (n: NavItem) => (
-    <a key={n.id} href={`#${n.path}`} style={{ '--c': n.color } as CSSProperties} className={cx('nav-link', (n.path === '/' ? path === '/' : path.startsWith(n.path)) && 'active')}>
+    <a key={n.id} href={`#${n.path}`} onClick={closeNav} style={{ '--c': n.color } as CSSProperties} className={cx('nav-link', (n.path === '/' ? path === '/' : path.startsWith(n.path)) && 'active')}>
       <span className="nav-ico">
         <Icon name={n.icon} size={18} />
       </span>
@@ -187,7 +189,7 @@ export default function App() {
   }
   const mod = colorForPath(path)
   const bellBtn = (
-    <button className="icon-btn bell" onClick={() => setBell(true)} aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} title="Notifications">
+    <button className="icon-btn bell" onClick={() => (setNavOpen(false), setBell(true))} aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} title="Notifications">
       <Icon name="bell" size={19} />
       {unread > 0 && <span className="badge bell-badge">{unread}</span>}
     </button>
@@ -195,8 +197,9 @@ export default function App() {
 
   return (
     <div className="app">
+      {isDesktop && <TitleBar />}
       <div className="mobile-bar">
-        <button className="icon-btn" onClick={() => setNavOpen(true)} aria-label="Menu">
+        <button className="icon-btn" onClick={() => setNavOpen(true)} aria-label="Menu" aria-expanded={navOpen}>
           <Icon name="menu" size={20} />
         </button>
         <Logo size={24} />
@@ -207,18 +210,22 @@ export default function App() {
           <Icon name="search" size={19} />
         </button>
       </div>
+      {navOpen && <div className="nav-scrim" onClick={closeNav} aria-hidden />}
       <aside className={cx('sidebar', navOpen && 'open')}>
         <div className="brand">
           <Logo size={32} />
           Life
           <span style={{ marginLeft: 'auto' }} />
           {bellBtn}
+          <button className="icon-btn nav-close" onClick={closeNav} aria-label="Close menu" title="Close menu">
+            <Icon name="x" size={19} />
+          </button>
         </div>
-        <button className="search-btn" onClick={() => setPalette(true)}>
+        <button className="search-btn" onClick={() => (setNavOpen(false), setPalette(true))}>
           <span>
             <Icon name="search" size={15} /> Search or jump to…
           </span>
-          <span className="kbd">Ctrl K</span>
+          <span className="kbd">{modKey} K</span>
         </button>
         {(['plan', 'grow', 'admin'] as const).map((g) => {
           const items = enabled.filter((n) => n.group === g)
@@ -236,7 +243,7 @@ export default function App() {
           </button>
         </div>
         {collections.map((c) => (
-          <a key={c.id} href={`#/c/${c.id}`} style={{ '--c': COLLECTION_COLOR } as CSSProperties} className={cx('nav-link', path === `/c/${c.id}` && 'active')}>
+          <a key={c.id} href={`#/c/${c.id}`} onClick={closeNav} style={{ '--c': COLLECTION_COLOR } as CSSProperties} className={cx('nav-link', path === `/c/${c.id}` && 'active')}>
             <span className="nav-emoji">{c.icon}</span>
             <span className="truncate">{c.name}</span>
           </a>
@@ -250,7 +257,7 @@ export default function App() {
           </button>
         )}
         <div className="nav-foot">
-          <a href="#/settings" style={{ '--c': SETTINGS_COLOR } as CSSProperties} className={cx('nav-link', path === '/settings' && 'active')}>
+          <a href="#/settings" onClick={closeNav} style={{ '--c': SETTINGS_COLOR } as CSSProperties} className={cx('nav-link', path === '/settings' && 'active')}>
             <span className="nav-ico">
               <Icon name="sliders" size={18} />
             </span>

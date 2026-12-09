@@ -1,0 +1,79 @@
+# Builds Life for Windows, Mac and Linux. Runs on tags like v1.0.0 (and by hand from the Actions tab).
+# The files appear as artifacts on the run, and on a GitHub release for tags.
+name: Build Life
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: ubuntu-22.04
+            name: linux
+          - os: macos-latest
+            name: mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # one Mac app for both Apple Silicon and Intel Macs
+          targets: ${{ matrix.name == 'mac' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Linux build dependencies
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev
+      - run: npm ci
+      - name: Build (Windows portable exe + installer)
+        if: matrix.name == 'windows'
+        shell: bash
+        run: |
+          npx tauri build --bundles nsis
+          V=$(node -p "require('./package.json').version")
+          mkdir -p out
+          cp src-tauri/target/release/Life.exe "out/Life-$V-windows-portable.exe"
+          cp src-tauri/target/release/bundle/nsis/*.exe out/
+      - name: Build (Linux AppImage + deb)
+        if: matrix.name == 'linux'
+        run: |
+          npx tauri build --bundles appimage deb
+          V=$(node -p "require('./package.json').version")
+          mkdir -p out
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "out/Life-$V-linux-x86_64.AppImage"
+          cp src-tauri/target/release/bundle/deb/*.deb out/
+      - name: Build (Mac disk image + zipped app)
+        if: matrix.name == 'mac'
+        run: |
+          npx tauri build --target universal-apple-darwin --bundles app dmg
+          V=$(node -p "require('./package.json').version")
+          B=src-tauri/target/universal-apple-darwin/release/bundle
+          mkdir -p out
+          cp $B/dmg/*.dmg "out/Life-$V-mac.dmg"
+          ditto -c -k --keepParent "$B/macos/Life.app" "out/Life-$V-mac.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: life-${{ matrix.name }}
+          path: out/*
+      - name: Attach to the GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*

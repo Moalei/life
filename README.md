@@ -4,7 +4,7 @@ A private, all-in-one personal life planner — calendar, tasks & kanban boards,
 fitness, habits, goals, journal, notes, and build-your-own trackers. Think Notion + Trello, aimed at everyday life.
 
 It's local-first: **your data stays on your computer** (nothing is uploaded, no account). It runs as a desktop
-app on Windows and Linux, or in any browser.
+app on Windows, Mac and Linux, or in any browser.
 
 ## Get it running
 
@@ -15,13 +15,18 @@ Windows 10 and 11.)
 **Linux — no setup:** make `Life-<version>-linux-x86_64.AppImage` executable (`chmod +x`, or *Properties →
 Allow executing*) and double-click it. A `.deb` is also built for Debian/Ubuntu if you prefer installing.
 
+**Mac — no setup:** open `Life-<version>-mac.dmg` and drag Life to Applications (or unzip
+`Life-<version>-mac.zip`). One app runs on both Apple Silicon and Intel Macs (macOS 10.15 or later). Life isn't
+signed with a paid Apple developer certificate, so the first time macOS says it can't check the app: open
+*System Settings → Privacy & Security*, scroll down and click **Open Anyway** (once; after that it opens normally).
+
 **Any computer with a browser:** unzip `life-<version>-web.zip` and run its `start` launcher (needs Python 3), or
 host the `app` folder on any static web host.
 
 ### The desktop app
 
 - **Your data is a file on your computer**, saved as you go: `%APPDATA%\Life\life-data.json` on Windows,
-  `~/.local/share/Life/life-data.json` on Linux. Saves are atomic (a crash never leaves a half-written file),
+  `~/Library/Application Support/Life/life-data.json` on a Mac, `~/.local/share/Life/life-data.json` on Linux. Saves are atomic (a crash never leaves a half-written file),
   the previous version is kept as `life-data.json.bak`, and a daily copy goes to `backups/` (last 30 days).
   If the file is ever damaged, Life restores the newest good copy on start and tells you.
 - **Tray icon:** closing the window keeps Life running in the tray so reminders still fire; quit from the tray.
@@ -31,7 +36,7 @@ host the `app` folder on any static web host.
 
 ### Moving between computers
 
-Everything is in *Settings → Your data*, and backups work across Windows, Linux and the web version:
+Everything is in *Settings → Your data*, and backups work across Windows, Mac, Linux and the web version:
 
 - **Export backup / Import backup** — save one `.json` file, open it on the other device. Importing shows what's
   in the file and lets you **Replace** your data (move to this device) or **Merge** (keep everything from both).
@@ -102,13 +107,14 @@ scripts/            packaging, the Linux build (Docker), the web launchers
 npm install
 npm run dev              # web app with hot reload, http://localhost:5173
 npm run desktop          # desktop app with hot reload (needs Rust: https://rustup.rs)
-npm run desktop:build    # desktop app -> src-tauri/target/release/Life(.exe)
+npm run desktop:build    # desktop app for this computer -> src-tauri/target/release/ (on a Mac: Life.app + .dmg)
 npm run desktop:linux    # Linux AppImage + .deb, built in Docker (from any OS) -> ./release
 npm run package          # everything for a release -> ./release (portable exe, web zip, source zip)
 ```
 
 Pushing a tag like `v1.0.0` to GitHub runs `.github/workflows/release.yml`, which builds the Windows portable
-exe + installer and the Linux AppImage + .deb and attaches them to the release. Bump `version` in
+exe + installer, the Mac .dmg + zipped app (a Mac app can only be built on a Mac, so this is the way to get one
+from Windows or Linux) and the Linux AppImage + .deb, and attaches them to the release. Bump `version` in
 `package.json` first (the desktop app reads it from there).
 
 To add a module: add its type(s) to `types.ts` and an array to `Lists` / `defaultData()`, build a page in

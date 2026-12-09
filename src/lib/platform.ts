@@ -6,6 +6,9 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 
 export const isDesktop = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+/** Apple keyboards say ⌘ where others say Ctrl */
+export const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
+export const modKey = isMac ? '⌘' : 'Ctrl'
 
 export interface BackupFile {
   name: string

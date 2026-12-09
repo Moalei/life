@@ -12,7 +12,7 @@ use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, State, WindowEvent};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_notification::NotificationExt;
@@ -125,10 +125,17 @@ fn safe_name(name: &str) -> Result<&str, String> {
 }
 
 fn device_name() -> String {
+    let run = |program: &str, args: &[&str]| {
+        std::process::Command::new(program).args(args).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    };
+    // Each computer needs its own name, or two of them would share one file in the sync folder
     let raw = std::env::var("COMPUTERNAME")
-        .or_else(|_| std::env::var("HOSTNAME"))
         .ok()
+        .or_else(|| if cfg!(target_os = "macos") { run("scutil", &["--get", "ComputerName"]) } else { None })
+        .or_else(|| std::env::var("HOSTNAME").ok())
         .or_else(|| fs::read_to_string("/etc/hostname").ok())
+        .filter(|s| !s.trim().is_empty())
+        .or_else(|| run("hostname", &[]))
         .unwrap_or_else(|| "This computer".into());
     let clean: String = raw.trim().chars().filter(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | ' ' | '.')).collect();
     if clean.is_empty() { "This computer".into() } else { clean }
@@ -504,7 +511,12 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
         .plugin(
             tauri_plugin_window_state::Builder::default()
-                .with_state_flags(tauri_plugin_window_state::StateFlags::all() & !tauri_plugin_window_state::StateFlags::VISIBLE)
+                // Life draws its own title bar, so never bring back a saved window frame either
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::all()
+                        & !tauri_plugin_window_state::StateFlags::VISIBLE
+                        & !tauri_plugin_window_state::StateFlags::DECORATIONS,
+                )
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
@@ -600,6 +612,17 @@ fn main() {
             notify,
             quit_app,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Life");
+        .build(tauri::generate_context!())
+        .expect("error while starting Life")
+        .run(|app, event| match event {
+            // Quitting from outside the window (⌘Q, the Dock, logging out) still saves first
+            RunEvent::ExitRequested { api, .. } if !app.state::<AppState>().quitting.load(Ordering::SeqCst) => {
+                api.prevent_exit();
+                request_quit(app);
+            }
+            // Clicking Life in the Dock brings back a window that was closed to the menu bar
+            #[cfg(target_os = "macos")]
+            RunEvent::Reopen { .. } => show_main(app),
+            _ => {}
+        });
 }

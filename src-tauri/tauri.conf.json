@@ -21,7 +21,8 @@
         "minHeight": 520,
         "center": true,
         "visible": false,
-        "backgroundColor": "#f1eadc"
+        "backgroundColor": "#f1eadc",
+        "decorations": false
       }
     ],
     "security": {
@@ -30,17 +31,33 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "appimage", "deb"],
+    "targets": [
+      "nsis",
+      "appimage",
+      "deb"
+    ],
     "category": "Productivity",
     "shortDescription": "A private planner for your whole life",
-    "longDescription": "Calendar, reminders, tasks and boards, money, meals, fitness, habits, goals, journal, notes and your own trackers — all stored privately on your computer.",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "longDescription": "Calendar, reminders, tasks and boards, money, meals, fitness, habits, goals, journal, notes and your own trackers \u00e2\u20ac\u201d all stored privately on your computer.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "windows": {
-      "webviewInstallMode": { "type": "embedBootstrapper" }
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      }
     },
     "linux": {
-      "appimage": { "bundleMediaFramework": false },
-      "deb": { "depends": [] }
+      "appimage": {
+        "bundleMediaFramework": false
+      },
+      "deb": {
+        "depends": []
+      }
     }
   }
 }

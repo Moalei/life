@@ -263,7 +263,7 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 @keyframes pop { 0% { transform: scale(0.8); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
 /* ---------- Modal */
-.overlay { position: fixed; inset: 0; background: rgba(28, 20, 8, 0.45); display: grid; place-items: center; z-index: 50; padding: 20px; backdrop-filter: blur(3px); animation: fade-in 0.15s ease-out; }
+.overlay { position: fixed; inset: var(--tb) 0 0 0; background: rgba(28, 20, 8, 0.45); display: grid; place-items: center; z-index: 50; padding: 20px; backdrop-filter: blur(3px); animation: fade-in 0.15s ease-out; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .modal { background: var(--surface); border-radius: 18px; width: min(480px, 100%); max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 70px rgba(20, 12, 0, 0.4); border: 1px solid var(--border-strong); animation: modal-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
 @keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -344,11 +344,39 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 .snack-undo { color: color-mix(in srgb, var(--accent) 55%, var(--bg)); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.82rem; }
 .snack-error .snack-undo { color: #fff; }
 
+/* ---------- Desktop title bar: the sidebar runs up to the window's top edge, the rest is open page */
+:root { --tb: 0px; }
+:root.tb-own { --tb: 32px; }
+:root.tb-mac { --tb: 30px; }
+.has-titlebar .app { grid-template-rows: var(--tb) minmax(0, 1fr); }
+.has-titlebar .sidebar { padding-top: 6px; }
+.has-titlebar .main { padding-top: 12px; }
+.titlebar { grid-column: 1 / -1; display: flex; height: var(--tb); position: relative; z-index: 45; user-select: none; -webkit-user-select: none; }
+.tb-side { width: var(--sidebar); flex: none; background: var(--surface); border-right: 1px solid var(--border); }
+.tb-fill { flex: 1; min-width: 0; }
+.tb-controls { display: flex; flex: none; }
+.tb-btn { width: 46px; height: var(--tb); border: none; border-radius: 0; padding: 0; background: transparent; color: var(--muted); display: grid; place-items: center; transition: background 0.1s, color 0.1s; }
+.tb-btn svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.1; }
+.tb-btn:hover { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
+.tb-btn:active { background: color-mix(in srgb, var(--text) 15%, transparent); }
+.tb-close:hover { background: #c42b1c; color: #fff; }
+.tb-close:active { background: #a8281b; color: #fff; }
+.titlebar.blurred .tb-btn:not(:hover) { opacity: 0.5; }
+
+/* The small-screen menu: a backdrop and a close button */
+.nav-scrim, .nav-close { display: none; }
+
 /* ---------- Responsive */
 @media (max-width: 860px) {
   .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .sidebar { position: fixed; z-index: 40; inset: 0 auto 0 0; width: 276px; transform: translateX(-100%); transition: transform 0.2s; }
-  .sidebar.open { transform: none; box-shadow: 0 0 60px rgba(0, 0, 0, 0.4); }
+  .has-titlebar .app { grid-template-rows: var(--tb) auto minmax(0, 1fr); }
+  .tb-side { display: none; }
+  .titlebar { background: var(--surface); }
+  .sidebar { position: fixed; z-index: 40; inset: var(--tb) auto 0 0; width: 276px; max-width: calc(100% - 48px); transform: translateX(-100%); visibility: hidden; transition: transform 0.2s, visibility 0.2s; }
+  .has-titlebar .sidebar { padding-top: 14px; }
+  .sidebar.open { transform: none; visibility: visible; box-shadow: 0 0 60px rgba(0, 0, 0, 0.4); }
+  .nav-scrim { display: block; position: fixed; inset: var(--tb) 0 0 0; z-index: 39; background: rgba(28, 20, 8, 0.35); animation: fade-in 0.15s ease-out; }
+  .nav-close { display: inline-grid; }
   .nav-link.active::before { left: -12px; }
   .mobile-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; }
   .main { padding: 18px 14px 60px; }

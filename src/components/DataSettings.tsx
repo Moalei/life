@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import { backupNow, daysSince } from '../lib/backup'
 import { ask, say } from '../lib/dialog'
 import { chooseImportFile, openImport, useImporter } from '../lib/importer'
-import { desktop, isDesktop, type DataInfo, type DesktopConfig, type SyncFile } from '../lib/platform'
+import { desktop, isDesktop, isMac, type DataInfo, type DesktopConfig, type SyncFile } from '../lib/platform'
 import { ago } from '../lib/reminders'
 
 export const fmtWhen = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -151,8 +151,8 @@ export function DataCard() {
         <div className="data-block">
           <h4>Move between devices</h4>
           <p className="muted small">
-            Export a backup file, copy it to the other device (USB stick, email, cloud drive…), then choose <em>Import backup</em> there. Backups work in the desktop app on Windows and
-            Linux and in the web version. Last export:{' '}
+            Export a backup file, copy it to the other device (USB stick, email, cloud drive…), then choose <em>Import backup</em> there. Backups work in the desktop app on Windows, Mac
+            and Linux and in the web version. Last export:{' '}
             <strong>{settings.lastBackup ? (since === 0 ? 'today' : since === 1 ? 'yesterday' : `${since} days ago`) : 'never'}</strong>.
           </p>
           <div className="row gap wrap">
@@ -232,6 +232,8 @@ export function DataCard() {
   )
 }
 
+const tray = isMac ? 'menu bar' : 'tray'
+
 /** Desktop-only preferences: tray, start with the computer, sync folder. */
 export function DesktopCard() {
   const [cfg, setCfg] = useState<DesktopConfig | null>(null)
@@ -282,15 +284,15 @@ export function DesktopCard() {
         <label className="row gap-s align-start">
           <input type="checkbox" checked={cfg.closeToTray} onChange={(e) => change({ closeToTray: e.target.checked })} />
           <span>
-            Keep Life running in the tray when I close the window
-            <span className="muted small block">So reminders still pop up. Quit from the tray icon.</span>
+            Keep Life running in the {tray} when I close the window
+            <span className="muted small block">So reminders still pop up. Quit from the {tray} icon.</span>
           </span>
         </label>
         <label className="row gap-s align-start">
           <input type="checkbox" checked={cfg.autostart} onChange={(e) => change({ autostart: e.target.checked })} />
           <span>
             Start Life when I sign in
-            <span className="muted small block">Opens quietly in the tray.</span>
+            <span className="muted small block">Opens quietly in the {tray}.</span>
           </span>
         </label>
 

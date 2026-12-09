@@ -75,7 +75,14 @@ export function Modal({
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
-    <label className="field">
+    <label
+      className="field"
+      // A label passes clicks on its empty space to its first control: right for a text box, wrong for a row
+      // of choice buttons (clicking beside them would pick the first one)
+      onClick={(e) => {
+        if (e.currentTarget.control instanceof HTMLButtonElement && !(e.target as Element).closest('button')) e.preventDefault()
+      }}
+    >
       <span className="field-label">{label}</span>
       {children}
       {hint && <span className="field-hint">{hint}</span>}

@@ -6,7 +6,7 @@ import { sendTestNotification } from '../lib/notify'
 import { REMIND_OPTIONS } from '../lib/reminders'
 import { Icon } from '../components/Icon'
 import { DataCard, DesktopCard } from '../components/DataSettings'
-import { isDesktop } from '../lib/platform'
+import { isDesktop, isMac } from '../lib/platform'
 
 export const WIDGET_LABELS: Record<WidgetId, string> = {
   focus: 'Focus of the day',
@@ -121,7 +121,7 @@ export default function SettingsPage() {
           <div className="form">
             <p className="muted small">
               {isDesktop
-                ? 'Life checks every few seconds while it’s running — including from the tray when the window is closed. Anything that came due while Life wasn’t running shows up when you start it (up to 24 hours back).'
+                ? `Life checks every few seconds while it’s running — including from the ${isMac ? 'menu bar' : 'tray'} when the window is closed. Anything that came due while Life wasn’t running shows up when you start it (up to 24 hours back).`
                 : 'Life checks every few seconds while it’s open (or installed as an app) and notifies you in-app. Anything that came due while it was closed shows up when you return (up to 24 hours back).'}
             </p>
             <label className="row gap-s">

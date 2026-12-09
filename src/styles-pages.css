@@ -40,8 +40,12 @@
 .nudge { display: flex; gap: 12px; align-items: center; padding: 10px 14px; margin-bottom: 18px; border-radius: 12px; border: 1px dashed var(--border-strong); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); font-size: 0.9rem; }
 .welcome { background: var(--surface); border-style: dashed; border-color: var(--border-strong); }
 .welcome .card-body { padding: 20px; }
-.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; align-items: start; }
-.dash-cell { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; align-items: stretch; }
+.dash-cell { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); display: flex; flex-direction: column; min-width: 0; }
+/* Cards in a row share one height; an empty card centres its picture. The sticky note keeps its own size. */
+.dash-cell > .card { flex: 1; display: flex; flex-direction: column; }
+.dash-cell > .card > :last-child { flex: 1; }
+.dash-cell > .card > .card-body:has(> .empty:only-child) { display: flex; flex-direction: column; justify-content: center; }
 .dash-cell.wide { grid-column: span 2; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (max-width: 760px) { .dash-cell.wide { grid-column: span 1; } }
@@ -155,7 +159,7 @@
 .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 0.68rem; font-weight: 700; line-height: 1; font-family: var(--font-body); }
 .bell { position: relative; }
 .bell-badge { position: absolute; top: -3px; right: -5px; box-shadow: 0 0 0 2px var(--surface); }
-.drawer-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(28, 20, 8, 0.35); display: flex; justify-content: flex-end; animation: fade-in 0.15s ease-out; }
+.drawer-overlay { position: fixed; inset: var(--tb) 0 0 0; z-index: 60; background: rgba(28, 20, 8, 0.35); display: flex; justify-content: flex-end; animation: fade-in 0.15s ease-out; }
 .drawer { width: min(420px, 100%); background: var(--surface); border-left: 1px solid var(--border-strong); height: 100%; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25); animation: slide-in 0.2s ease-out; }
 @keyframes slide-in { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 16px; }
@@ -172,7 +176,7 @@
 .notif-main { display: flex; flex-direction: column; gap: 2px; text-align: left; border: none; background: none; padding: 0; width: 100%; }
 .notif-main:hover strong { color: var(--accent); }
 .snooze-select { width: auto; padding: 3px 6px; font-size: 0.78rem; border-radius: 7px; color: var(--muted); }
-.toast-host { position: fixed; top: 16px; right: 16px; z-index: 90; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100% - 32px)); pointer-events: none; }
+.toast-host { position: fixed; top: calc(16px + var(--tb)); right: 16px; z-index: 90; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100% - 32px)); pointer-events: none; }
 .toast-card { pointer-events: auto; display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border-strong); border-left: 5px solid var(--accent); border-radius: 12px; padding: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); animation: slide-in 0.2s ease-out; }
 .toast-card .notif-ico { color: var(--accent); }
 
