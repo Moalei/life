@@ -1,0 +1,6 @@
+# Store text with LF; shell scripts and the Dockerfile must stay LF even on Windows checkouts
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ico binary
+*.icns binary
