@@ -52,6 +52,7 @@ export const defaultSettings = (): Settings => ({
   waterGoal: 8,
   sleepGoal: 8,
   mealSlots: ['Breakfast', 'Lunch', 'Dinner', 'Snack'],
+  planExtraIncome: 0,
   expenseCats: ['Housing', 'Groceries', 'Dining out', 'Transport', 'Utilities', 'Health', 'Fun', 'Shopping', 'Subscriptions', 'Travel', 'Other'],
   incomeCats: ['Salary', 'Freelance', 'Gifts', 'Interest', 'Other'],
   weightUnit: 'kg',
@@ -79,6 +80,9 @@ export const defaultData = (): Data => ({
   budgets: [],
   savings: [],
   recurring: [],
+  assets: [],
+  loans: [],
+  netWorth: [],
   recipes: [],
   mealPlan: [],
   grocery: [],
@@ -250,7 +254,7 @@ export const useStore = create<Store>()(
         const cur = get()
         recordChange('Sample data loaded', snapshot(cur))
         const demo = makeDemo(cur.settings)
-        set(normalize({ ...demo, settings: { ...cur.settings, ...demo.settings, onboarded: true, lastBackup: Date.now() } }))
+        set(normalize({ ...demo, settings: { ...cur.settings, ...demo.settings, onboarded: true, backupNagUntil: Date.now() + 14 * 86400000 } }))
       },
     }),
     {
@@ -303,6 +307,8 @@ export function parseBackup(json: string): BackupInfo {
       c('task', 'tasks', data.tasks.length),
       c('reminder', 'reminders', data.reminders.length),
       c('transaction', 'transactions', data.transactions.length),
+      c('asset', 'assets', data.assets.length),
+      c('loan', 'loans', data.loans.length),
       c('note', 'notes', data.notes.length),
       c('habit', 'habits', data.habits.length),
       c('goal', 'goals', data.goals.length),

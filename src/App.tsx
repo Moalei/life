@@ -24,7 +24,7 @@ import SettingsPage from './pages/Settings'
 import { ConfirmHost, SnackHost } from './components/Overlays'
 import { ImportHost, checkSyncFolder } from './components/DataSettings'
 import { flushSave, onSaveError, takeStartupWarning } from './lib/persist'
-import { desktop, isDesktop, modKey, openExternal } from './lib/platform'
+import { desktop, isComputerApp, isDesktop, modKey, openExternal } from './lib/platform'
 import TitleBar from './components/TitleBar'
 import { say } from './lib/dialog'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -46,7 +46,7 @@ export default function App() {
   useEffect(() => {
     const title = unread > 0 ? `(${unread}) Life` : 'Life'
     document.title = title
-    if (isDesktop) void getCurrentWindow().setTitle(title).catch(() => {})
+    if (isComputerApp) void getCurrentWindow().setTitle(title).catch(() => {})
   }, [unread])
 
   // Start each page at the top
@@ -108,7 +108,12 @@ export default function App() {
     root.style.setProperty('--accent', settings.accent)
     root.setAttribute('data-paper', settings.paper ?? 'cream')
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => root.setAttribute('data-theme', settings.theme === 'system' ? (mq.matches ? 'dark' : 'light') : settings.theme)
+    const apply = () => {
+      root.setAttribute('data-theme', settings.theme === 'system' ? (mq.matches ? 'dark' : 'light') : settings.theme)
+      // On Android, colour the status bar to match the top bar (see MainActivity)
+      const native = (window as unknown as { LifeNative?: { setBars(color: string, dark: boolean): void } }).LifeNative
+      if (native) native.setBars(getComputedStyle(root).getPropertyValue('--surface').trim(), root.getAttribute('data-theme') === 'dark')
+    }
     apply()
     mq.addEventListener('change', apply)
     return () => mq.removeEventListener('change', apply)
@@ -197,7 +202,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {isDesktop && <TitleBar />}
+      {isComputerApp && <TitleBar />}
       <div className="mobile-bar">
         <button className="icon-btn" onClick={() => setNavOpen(true)} aria-label="Menu" aria-expanded={navOpen}>
           <Icon name="menu" size={20} />

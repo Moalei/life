@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import { backupNow, daysSince } from '../lib/backup'
 import { ask, say } from '../lib/dialog'
 import { chooseImportFile, openImport, useImporter } from '../lib/importer'
-import { desktop, isDesktop, isMac, type DataInfo, type DesktopConfig, type SyncFile } from '../lib/platform'
+import { desktop, isComputerApp, isDesktop, isMac, isMobileApp, type DataInfo, type DesktopConfig, type SyncFile } from '../lib/platform'
 import { ago } from '../lib/reminders'
 
 export const fmtWhen = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -76,7 +76,7 @@ export function ImportHost() {
             <input type="radio" name="import-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} />
             <span>
               <strong>Replace</strong>
-              <span className="muted small block">Use exactly what’s in the backup. Best for moving to this computer, or picking up where you left off on another one.</span>
+              <span className="muted small block">Use exactly what’s in the backup. Best for moving to this device, or picking up where you left off on another one.</span>
             </span>
           </label>
           <label className={cx('choice', mode === 'merge' && 'on')}>
@@ -88,7 +88,7 @@ export function ImportHost() {
           </label>
         </div>
         <p className="muted small">
-          {isDesktop ? 'A copy of your current data is saved to your backups folder first, and you can undo the import right after.' : 'You can undo the import right after.'}
+          {isDesktop ? 'A copy of your current data is saved to your backups first, and you can undo the import right after.' : 'You can undo the import right after.'}
         </p>
       </div>
     </Modal>
@@ -97,7 +97,7 @@ export function ImportHost() {
 
 /** Desktop: when Life starts, offer newer data that another computer left in the sync folder. */
 export async function checkSyncFolder() {
-  if (!isDesktop) return
+  if (!isComputerApp) return
   try {
     const updates = await desktop.syncUpdates()
     const latest = updates.sort((a, b) => b.modified - a.modified)[0]
@@ -144,7 +144,7 @@ export function DataCard() {
       <div className="stack" style={{ gap: 18 }}>
         <p className="muted small">
           {isDesktop
-            ? 'Everything is saved on this computer as you go. Nothing is sent anywhere. Life also keeps a daily copy for the last 30 days.'
+            ? `Everything is saved on this ${isMobileApp ? 'phone' : 'computer'} as you go. Nothing is sent anywhere. Life also keeps a daily copy for the last 30 days.${isMobileApp ? ' Uninstalling the app erases them, so export a backup now and then.' : ''}`
             : 'Everything is stored privately in this browser on this device — nothing is sent anywhere. Export backups regularly: clearing your browser data erases Life’s data too.'}
         </p>
 
@@ -167,7 +167,8 @@ export function DataCard() {
 
         {isDesktop && info && (
           <div className="data-block">
-            <h4>Saved on this computer</h4>
+            <h4>Saved on this {isMobileApp ? 'phone' : 'computer'}</h4>
+            {!isMobileApp && (
             <div className="row gap-s wrap small">
               <code className="path" title={info.dataFile}>
                 {info.dataFile}
@@ -176,6 +177,7 @@ export function DataCard() {
                 <Icon name="folder" size={14} /> Open folder
               </button>
             </div>
+            )}
             {backups.length > 0 && (
               <>
                 <div className="field-label" style={{ marginTop: 14 }}>

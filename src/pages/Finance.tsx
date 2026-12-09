@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import type { Account, Budget, Recurring, SavingsGoal, Transaction } from '../types'
 import { Card, Empty, Field, Modal, PageHeader, Progress, Segmented, Swatches, Tabs, cx } from '../components/ui'
@@ -8,8 +8,13 @@ import { addMonths, fmtShort, monthKey, todayStr } from '../lib/date'
 import { download, toCSV } from '../lib/files'
 import { Icon } from '../components/Icon'
 import { ask } from '../lib/dialog'
+import { position } from '../lib/finance'
+import Assets from './finance/Assets'
+import Loans from './finance/Loans'
+import NetWorth from './finance/NetWorth'
+import { Forecast, MonthPlan } from './finance/Plan'
 
-type Tab = 'overview' | 'ledger' | 'budgets' | 'accounts' | 'goals' | 'recurring'
+type Tab = 'overview' | 'ledger' | 'budgets' | 'accounts' | 'assets' | 'loans' | 'networth' | 'goals' | 'recurring'
 
 const monthLabel = (m: string) => new Date(m + '-01T12:00:00').toLocaleDateString(undefined, { month: 'short' })
 const monthLong = (m: string) => new Date(m + '-01T12:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
@@ -19,6 +24,7 @@ export default function FinancePage() {
   const transactions = useStore((s) => s.transactions)
   const money = useMoney()
   const net = monthTotals(transactions, monthKey(todayStr())).net
+  useWeeklySnapshot()
   return (
     <div>
       <PageHeader title="Money" icon="wallet" subtitle={`${monthLong(monthKey(todayStr()))} · ${net >= 0 ? 'ahead by' : 'behind by'} ${money(Math.abs(net))} so far`} />
@@ -26,8 +32,11 @@ export default function FinancePage() {
         tabs={[
           { id: 'overview', label: 'Overview' },
           { id: 'ledger', label: 'Ledger' },
-          { id: 'budgets', label: 'Budgets' },
+          { id: 'budgets', label: 'Budget' },
           { id: 'accounts', label: 'Accounts' },
+          { id: 'assets', label: 'Assets' },
+          { id: 'loans', label: 'Loans' },
+          { id: 'networth', label: 'Net worth' },
           { id: 'goals', label: 'Savings goals' },
           { id: 'recurring', label: 'Recurring' },
         ]}
@@ -36,10 +45,54 @@ export default function FinancePage() {
       />
       {tab === 'overview' && <Overview />}
       {tab === 'ledger' && <Ledger />}
-      {tab === 'budgets' && <Budgets />}
+      {tab === 'budgets' && <BudgetTab />}
       {tab === 'accounts' && <Accounts />}
+      {tab === 'assets' && <Assets />}
+      {tab === 'loans' && <Loans />}
+      {tab === 'networth' && <NetWorth />}
       {tab === 'goals' && <Goals />}
       {tab === 'recurring' && <RecurringTab />}
+    </div>
+  )
+}
+
+/** Keep a weekly net worth snapshot so the trend builds up on its own. */
+function useWeeklySnapshot() {
+  const state = useStore()
+  const add = useStore((s) => s.add)
+  const last = state.netWorth.reduce((m, n) => (n.date > m ? n.date : m), '')
+  const p = position(state)
+  const tracked = state.assets.length > 0 || state.loans.length > 0 || p.cash !== 0
+  useEffect(() => {
+    if (!tracked) return
+    const cutoff = new Date(Date.now() - 6 * 86400000)
+    const cut = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`
+    if (last && last >= cut) return
+    add('netWorth', { date: todayStr(), assets: p.cash + p.assets, debts: p.debts })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracked, last])
+}
+
+/* ------------------------------------------------------------------ Budget */
+type BudgetView = 'plan' | 'limits' | 'forecast'
+function BudgetTab() {
+  const [view, setView] = useState<BudgetView>('plan')
+  return (
+    <div className="stack">
+      <div>
+        <Segmented<BudgetView>
+          options={[
+            { id: 'plan', label: 'Monthly plan' },
+            { id: 'limits', label: 'Limits & categories' },
+            { id: 'forecast', label: 'Forecast' },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      </div>
+      {view === 'plan' && <MonthPlan />}
+      {view === 'limits' && <Budgets />}
+      {view === 'forecast' && <Forecast />}
     </div>
   )
 }
@@ -56,7 +109,7 @@ function Overview() {
   const money = useMoney()
   const [month, setMonth] = useState(monthKey(todayStr()))
   const totals = monthTotals(transactions, month)
-  const netWorth = accounts.reduce((s, a) => s + accountBalance(a, transactions), 0)
+  const netWorth = position(useStore()).net
 
   const byCat = useMemo(() => {
     const m = new Map<string, number>()
@@ -171,7 +224,7 @@ function Overview() {
         <Card title="Income, 6 months">
           <BarChart data={incomeSeries} format={money} color="var(--ok)" />
         </Card>
-        <Card title="Net worth">
+        <Card title="Cash balance">
           <LineChart points={netWorthSeries} format={money} />
         </Card>
       </div>

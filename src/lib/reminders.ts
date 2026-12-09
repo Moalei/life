@@ -38,7 +38,7 @@ const fmtMoney = (n: number, currency: string) => {
   }
 }
 
-type Source = Pick<Data, 'events' | 'tasks' | 'reminders' | 'habits' | 'habitLogs' | 'recurring' | 'settings'>
+type Source = Pick<Data, 'events' | 'tasks' | 'reminders' | 'habits' | 'habitLogs' | 'recurring' | 'settings'> & Partial<Pick<Data, 'loans'>>
 
 /**
  * Every notification that is scheduled to fire in the window (from, to].
@@ -125,6 +125,19 @@ export function dueReminders(s: Source, from: number, to: number): DueItem[] {
         link: '/finance',
         at,
       })
+    }
+  }
+
+  // Loan payments due soon (the day of the month each loan is due)
+  if (lead > 0) {
+    for (const l of s.loans ?? []) {
+      if (l.balance <= 0.005) continue
+      for (const d of days) {
+        if (Number(d.slice(8, 10)) !== l.dueDay) continue
+        const at = atTime(addDays(d, -lead), ALL_DAY_TIME)
+        if (!inWindow(at)) continue
+        out.push({ key: `loan:${l.id}:${d}`, kind: 'bill', title: `Due: ${l.name} payment`, body: `${fmtMoney(l.payment + l.extra, s.settings.currency)} · ${relativeDay(d)}`, link: '/finance', at })
+      }
     }
   }
 

@@ -1,0 +1,10 @@
+name: Idea or feature request
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Life to do?
+      description: Tell us the problem you're trying to solve, not just the feature.
+    validations: { required: true }

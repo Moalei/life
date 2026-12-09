@@ -128,6 +128,19 @@ export function makeDemo(settings: Settings): Data {
     { id: 'rc3', title: 'Acme Corp paycheck', type: 'income', amount: 3200, accountId: 'acct-checking', category: 'Salary', frequency: 'biweekly', nextDate: addDays(today, 4) },
   ]
 
+  const hist = (start: number, end: number, n = 6) => Array.from({ length: n }, (_, i) => ({ date: addMonths(today, i - (n - 1)), value: Math.round(start + ((end - start) * i) / (n - 1)) }))
+  d.assets = [
+    { id: 'as1', name: 'Index fund', kind: 'fund', value: 18400, costBasis: 15200, growth: 7, monthlyAdd: 300, color: '#3f7cac', notes: '', history: hist(15900, 18400) },
+    { id: 'as2', name: 'Retirement account', kind: 'retirement', value: 42600, costBasis: 36000, growth: 6, monthlyAdd: 450, color: '#4b8f4e', notes: '', history: hist(39200, 42600) },
+    { id: 'as3', name: 'Crypto', kind: 'crypto', value: 1900, costBasis: 1500, growth: 4, monthlyAdd: 0, color: '#d98a1f', notes: '', history: hist(2300, 1900) },
+    { id: 'as4', name: 'Car', kind: 'vehicle', value: 11200, costBasis: 17500, growth: -9, monthlyAdd: 0, color: '#8c5ba6', notes: '', history: hist(12600, 11200) },
+  ]
+  d.loans = [
+    { id: 'ln1', name: 'Car loan', kind: 'auto', principal: 14000, balance: 7350, apr: 5.9, payment: 310, extra: 0, dueDay: 12, color: '#c24d6b', notes: '', payments: [] },
+    { id: 'ln2', name: 'Student loan', kind: 'student', principal: 22000, balance: 14800, apr: 4.5, payment: 240, extra: 0, dueDay: 20, color: '#3f7cac', notes: '', payments: [] },
+  ]
+  d.netWorth = Array.from({ length: 10 }, (_, i) => ({ id: `nw${i}`, date: addDays(today, -7 * (9 - i)), assets: 96150 - (9 - i) * 640, debts: 23100 + (9 - i) * 215 }))
+
   // ---- Meals
   d.recipes = [
     { id: 'r1', name: 'Overnight oats', servings: 1, calories: 380, protein: 18, tags: ['breakfast', 'quick'], ingredients: ['1/2 cup rolled oats', '1/2 cup milk', '1/2 cup Greek yogurt', '1 tbsp chia seeds', '1 banana'], instructions: 'Mix everything in a jar, refrigerate overnight, top with fruit.' },

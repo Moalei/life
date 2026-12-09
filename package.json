@@ -1,15 +1,39 @@
 {
   "name": "life",
+  "description": "A private, all-in-one life planner: calendar, reminders, tasks, money, meals, fitness, habits, goals, journal and notes.",
   "private": true,
-  "version": "1.1.2",
+  "version": "1.2.0",
+  "license": "MIT",
+  "homepage": "https://github.com/Moalei/life#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Moalei/life.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Moalei/life/issues"
+  },
+  "keywords": [
+    "planner",
+    "calendar",
+    "tasks",
+    "budget",
+    "net-worth",
+    "habits",
+    "local-first",
+    "privacy",
+    "tauri",
+    "react"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "tauri": "tauri",
     "desktop": "tauri dev",
     "desktop:build": "tauri build --no-bundle",
+    "android:build": "tauri android build --apk --target aarch64",
     "desktop:linux": "bash scripts/build-linux.sh",
     "package": "bash scripts/package.sh"
   },
@@ -29,6 +53,5 @@
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
-  },
-  "description": "A private, all-in-one life planner: calendar, reminders, tasks, money, meals, fitness, habits, goals, journal and notes."
+  }
 }

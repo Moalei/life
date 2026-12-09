@@ -1,0 +1,12 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Life",
+        "visible": true,
+        "backgroundColor": "#f1eadc"
+      }
+    ]
+  }
+}

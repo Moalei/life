@@ -5,7 +5,12 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 
+/** Running inside Life's native app (a computer or an Android phone), not in a browser */
 export const isDesktop = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+/** The native app on a phone or tablet */
+export const isMobileApp = isDesktop && /Android|iPhone|iPad/i.test(navigator.userAgent)
+/** The native app on Windows, Mac or Linux: its own title bar, tray and sync folder */
+export const isComputerApp = isDesktop && !isMobileApp
 /** Apple keyboards say ⌘ where others say Ctrl */
 export const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
 export const modKey = isMac ? '⌘' : 'Ctrl'
@@ -56,6 +61,8 @@ export const desktop = {
   markSyncSeen: (name: string, modified: number) => invoke<void>('mark_sync_seen', { name, modified }),
   openPath: (path: string) => invoke<void>('open_path', { path }),
   notify: (title: string, body?: string) => invoke<void>('notify', { title, body: body ?? '' }),
+  /** phone only: let the system show these later, even when Life is closed */
+  scheduleNotifications: (items: { id: number; title: string; body: string; at: number }[]) => invoke<void>('schedule_notifications', { items }),
   quit: () => invoke<void>('quit_app'),
   onQuitRequested: (fn: () => void) => listen('life://quit-requested', fn),
 }

@@ -95,6 +95,59 @@ export interface Recurring {
   nextDate: DateStr
 }
 
+export type AssetKind = 'stock' | 'fund' | 'crypto' | 'retirement' | 'property' | 'vehicle' | 'cash' | 'other'
+export interface Asset {
+  id: ID
+  name: string
+  kind: AssetKind
+  /** current value */
+  value: number
+  /** what you paid / put in (for gain or loss) */
+  costBasis: number
+  /** expected yearly growth in percent, used for projections */
+  growth: number
+  /** how much you add each month */
+  monthlyAdd: number
+  color: string
+  notes?: string
+  /** dated value updates, oldest first */
+  history: { date: DateStr; value: number }[]
+}
+export type LoanKind = 'mortgage' | 'auto' | 'student' | 'personal' | 'credit' | 'other'
+export interface LoanPayment {
+  date: DateStr
+  amount: number
+  interest: number
+  principal: number
+}
+export interface Loan {
+  id: ID
+  name: string
+  kind: LoanKind
+  /** amount borrowed at the start */
+  principal: number
+  /** what is still owed */
+  balance: number
+  /** yearly interest rate in percent */
+  apr: number
+  /** regular monthly payment */
+  payment: number
+  /** extra paid on top each month (for the payoff plan) */
+  extra: number
+  /** day of the month the payment is due (1-28) */
+  dueDay: number
+  color: string
+  notes?: string
+  payments: LoanPayment[]
+}
+/** A dated snapshot of net worth so the trend can be charted */
+export interface NetWorthSnap {
+  id: ID
+  date: DateStr
+  assets: number
+  debts: number
+}
+
 // ---- Meals
 export interface Recipe {
   id: ID
@@ -305,6 +358,8 @@ export interface Settings {
   sleepGoal: number
   mealSlots: string[]
   expenseCats: string[]
+  /** extra monthly income to plan with, on top of recurring income */
+  planExtraIncome: number
   incomeCats: string[]
   weightUnit: 'kg' | 'lb'
   notify: NotifySettings
@@ -324,6 +379,9 @@ export interface Lists {
   budgets: Budget[]
   savings: SavingsGoal[]
   recurring: Recurring[]
+  assets: Asset[]
+  loans: Loan[]
+  netWorth: NetWorthSnap[]
   recipes: Recipe[]
   mealPlan: MealEntry[]
   grocery: GroceryItem[]

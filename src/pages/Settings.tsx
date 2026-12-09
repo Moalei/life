@@ -6,7 +6,7 @@ import { sendTestNotification } from '../lib/notify'
 import { REMIND_OPTIONS } from '../lib/reminders'
 import { Icon } from '../components/Icon'
 import { DataCard, DesktopCard } from '../components/DataSettings'
-import { isDesktop, isMac } from '../lib/platform'
+import { isComputerApp, isDesktop, isMac, openExternal } from '../lib/platform'
 
 export const WIDGET_LABELS: Record<WidgetId, string> = {
   focus: 'Focus of the day',
@@ -120,7 +120,7 @@ export default function SettingsPage() {
         <Card title="Notifications & reminders">
           <div className="form">
             <p className="muted small">
-              {isDesktop
+              {isComputerApp
                 ? `Life checks every few seconds while it’s running — including from the ${isMac ? 'menu bar' : 'tray'} when the window is closed. Anything that came due while Life wasn’t running shows up when you start it (up to 24 hours back).`
                 : 'Life checks every few seconds while it’s open (or installed as an app) and notifies you in-app. Anything that came due while it was closed shows up when you return (up to 24 hours back).'}
             </p>
@@ -201,9 +201,23 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        {isDesktop && <DesktopCard />}
+        {isComputerApp && <DesktopCard />}
 
         <DataCard />
+
+        <Card title="About Life">
+          <p className="small">
+            <strong>Life {__APP_VERSION__}</strong> — a private planner for your whole life. Everything you enter stays on
+            this device: no account, no tracking, no network calls.
+          </p>
+          <p className="muted small">
+            Free and open source (MIT licence).{' '}
+            <a href="https://github.com/Moalei/life" onClick={(e) => { e.preventDefault(); openExternal('https://github.com/Moalei/life') }}>
+              Source, releases and bug reports on GitHub
+            </a>
+            .
+          </p>
+        </Card>
       </div>
     </div>
   )

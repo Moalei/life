@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { useStore } from '../store'
 import type { AppNotification } from '../types'
 import { dueReminders } from './reminders'
-import { desktop, isDesktop } from './platform'
+import { desktop, isComputerApp, isMobileApp } from './platform'
 
 /* ------------------------------------------------------------------ toasts */
 export interface Toast {
@@ -55,7 +55,8 @@ export function deliver(created: AppNotification[]) {
   const { notify } = useStore.getState().settings
   if (notify.toasts) useToasts.getState().push(created.map((n) => ({ id: n.id, title: n.title, body: n.body, kind: n.kind, link: n.link })))
   // Desktop: when Life is in the background or in the tray, let the operating system show it (with its own sound)
-  if (isDesktop && notify.system !== false && !document.hasFocus()) {
+  // (On a phone the system shows them from the schedule below, so they are not sent twice)
+  if (isComputerApp && notify.system !== false && !document.hasFocus()) {
     const shown = created.slice(0, 3)
     for (const n of shown) void desktop.notify(n.title, n.body).catch(() => {})
     if (created.length > shown.length) void desktop.notify(`${created.length - shown.length} more from Life`, 'Open Life to see them all.').catch(() => {})
@@ -69,6 +70,7 @@ export function sendTestNotification() {
     { key: `system:test:${Date.now()}`, kind: 'system', title: 'Notifications are working', body: 'This is how reminders will appear.', at: Date.now(), read: false },
   ])
   deliver(created)
+  if (isMobileApp) void desktop.notify('Notifications are working', 'This is how reminders will appear.').catch(() => {})
 }
 
 export function snooze(id: string, minutes: number | 'tomorrow') {
@@ -106,6 +108,7 @@ function tick() {
 
 /** Runs while the app is open: checks every few seconds, and again whenever the tab regains focus. */
 export function useReminderEngine() {
+  usePhoneSchedule()
   useEffect(() => {
     tick()
     const t = setInterval(tick, 10_000)
@@ -116,6 +119,48 @@ export function useReminderEngine() {
       clearInterval(t)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
+    }
+  }, [])
+}
+
+/* -------------------------------------------------- phone: reminders while closed */
+const idOf = (key: string) => {
+  let h = 7
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) | 0
+  return Math.abs(h) % 2_000_000_000
+}
+
+/** On a phone the app is asleep most of the time, so give the next week of reminders to the system to show. */
+function scheduleForPhone() {
+  const s = useStore.getState()
+  if (!s.settings.notify.enabled) {
+    void desktop.scheduleNotifications([]).catch(() => {})
+    return
+  }
+  const now = Date.now()
+  const items = dueReminders(s, now, now + 7 * 86400000)
+    .filter((d) => d.at > now + 5000)
+    .slice(0, 60)
+    .map((d) => ({ id: idOf(d.key), title: d.title, body: d.body ?? '', at: d.at }))
+  void desktop.scheduleNotifications(items).catch(() => {})
+}
+
+export function usePhoneSchedule() {
+  useEffect(() => {
+    if (!isMobileApp) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const soon = () => {
+      clearTimeout(timer)
+      timer = setTimeout(scheduleForPhone, 4000)
+    }
+    const onHide = () => document.visibilityState === 'hidden' && (clearTimeout(timer), scheduleForPhone())
+    soon()
+    const unsub = useStore.subscribe(soon)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      clearTimeout(timer)
+      unsub()
+      document.removeEventListener('visibilitychange', onHide)
     }
   }, [])
 }

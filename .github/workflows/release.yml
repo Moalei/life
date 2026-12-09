@@ -20,7 +20,7 @@ jobs:
             name: windows
           - os: ubuntu-22.04
             name: linux
-          - os: macos-latest
+          - os: macos-15-intel
             name: mac
     runs-on: ${{ matrix.os }}
     steps:
@@ -72,8 +72,15 @@ jobs:
         with:
           name: life-${{ matrix.name }}
           path: out/*
+      - name: Release notes from the changelog
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          awk -v v="$V" '$1=="##" {p=($2==v)} p' CHANGELOG.md > RELEASE_NOTES.md
       - name: Attach to the GitHub release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          body_path: RELEASE_NOTES.md
           files: out/*

@@ -35,7 +35,7 @@
 .ds-ev:hover { filter: brightness(1.08); z-index: 3; }
 .ds-now { position: absolute; top: -6px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--accent); border-radius: 2px; z-index: 4; }
 .ds-now::before { content: ''; position: absolute; top: -3px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-.ds-empty { position: absolute; inset: 0 0 8px; display: grid; place-items: center; color: var(--muted); font-size: 0.85rem; font-family: var(--font-hand); font-size: 1.15rem; }
+.ds-empty { position: absolute; inset: 0 0 8px; z-index: 5; display: grid; place-items: center; pointer-events: none; color: var(--muted); font-size: 0.85rem; font-family: var(--font-hand); font-size: 1.15rem; }
 .ds-allday { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 12px; }
 
 .nudge { display: flex; gap: 12px; align-items: center; padding: 10px 14px; margin-bottom: 18px; border-radius: 12px; border: 1px dashed var(--border-strong); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); font-size: 0.9rem; }
@@ -200,3 +200,4 @@
 .choice:hover { background: var(--surface-2); }
 .choice.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .choice input { margin-top: 4px; accent-color: var(--accent); }
+.ds-empty > span { background: var(--surface); padding: 0 10px; border-radius: 8px; }

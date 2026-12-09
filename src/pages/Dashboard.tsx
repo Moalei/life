@@ -1,3 +1,4 @@
+import { position } from '../lib/finance'
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useStore } from '../store'
 import type { ModuleId, Task, WidgetId } from '../types'
@@ -15,7 +16,7 @@ import { useCalendarItems, type CalItem } from './Calendar'
 import { toggleTask } from '../lib/actions'
 import { atTime } from '../lib/reminders'
 import { backupNow, daysSince } from '../lib/backup'
-import { isDesktop } from '../lib/platform'
+import { isComputerApp } from '../lib/platform'
 
 type Modal = 'task' | 'event' | 'tx' | 'workout' | null
 
@@ -101,7 +102,7 @@ export default function Dashboard({ go }: { go: (p: string) => void }) {
   }
   const focusOn = settings.widgets.find((w) => w.id === 'focus')?.visible
   const stripOn = settings.modules.calendar && settings.widgets.find((w) => w.id === 'schedule')?.visible
-  const showBackupNag = !isDesktop && !isEmpty && settings.onboarded && daysSince(settings.lastBackup) >= 14 && (settings.backupNagUntil ?? 0) < Date.now()
+  const showBackupNag = !isComputerApp && !isEmpty && settings.onboarded && daysSince(settings.lastBackup) >= 14 && (settings.backupNagUntil ?? 0) < Date.now()
 
   return (
     <div>
@@ -259,7 +260,7 @@ function DayStrip({ items }: { items: CalItem[] }) {
             <i>{h === 12 ? '12p' : h > 12 ? `${h - 12}p` : `${h}a`}</i>
           </span>
         ))}
-        {placed.length === 0 && <span className="ds-empty">No timed plans today</span>}
+        {placed.length === 0 && <span className="ds-empty"><span>No timed plans today</span></span>}
         {placed.map(({ i, s, e, lane }) => (
           <span
             key={i.key}
@@ -538,7 +539,9 @@ function WorkoutWidget({ date, onLog, go }: { date: string; onLog: () => void; g
 }
 
 function MoneyWidget({ date, onAdd, go }: { date: string; onAdd: () => void; go: (p: string) => void }) {
-  const { transactions, accounts, budgets, recurring } = useStore()
+  const state = useStore()
+  const { transactions, accounts, budgets, recurring } = state
+  const worth = position(state)
   const money = useMoney()
   const month = date.slice(0, 7)
   const t = monthTotals(transactions, month)
@@ -588,6 +591,12 @@ function MoneyWidget({ date, onAdd, go }: { date: string; onAdd: () => void; go:
           <span className="strong">{money(accountBalance(a, transactions))}</span>
         </div>
       ))}
+      {(state.assets.length > 0 || state.loans.length > 0) && (
+        <div className="row between small" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px dashed var(--border-strong)' }}>
+          <strong>Net worth</strong>
+          <strong className={worth.net < 0 ? 'neg' : ''}>{money(worth.net)}</strong>
+        </div>
+      )}
       {soon.length > 0 && (
         <div style={{ marginTop: 12 }}>
           <div className="field-label">Coming up</div>

@@ -1,9 +1,15 @@
 [package]
 name = "life"
-version = "1.0.0"
+version = "1.2.0"
 description = "Life — a private planner for your calendar, tasks, money, meals, fitness, habits and notes"
 edition = "2021"
+license = "MIT"
+repository = "https://github.com/Moalei/life"
 publish = false
+
+[lib]
+name = "life_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
 name = "life"
@@ -14,14 +20,20 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
-tauri-plugin-single-instance = "2"
-tauri-plugin-window-state = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"
-tauri-plugin-autostart = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-autostart = "2"
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-fs = "2"
+time = "0.3"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55"

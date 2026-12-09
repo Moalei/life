@@ -1,12 +1,51 @@
-# Life
+<p align="center">
+  <img src="public/icon-192.png" alt="Life" width="96" height="96">
+</p>
 
-A private, all-in-one personal life planner — calendar, tasks & kanban boards, finance ledger, meal planning,
-fitness, habits, goals, journal, notes, and build-your-own trackers. Think Notion + Trello, aimed at everyday life.
+<h1 align="center">Life</h1>
 
-It's local-first: **your data stays on your computer** (nothing is uploaded, no account). It runs as a desktop
-app on Windows, Mac and Linux, or in any browser.
+<p align="center">
+  <strong>One calm place for your whole life: calendar, tasks, money, meals, fitness, habits and notes.</strong><br>
+  Private by design. Everything stays on your device. No account, no tracking, no setup.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Moalei/life/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Moalei/life?color=cb492c&label=release"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-3f7d4e"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/Windows%20%C2%B7%20Mac%20%C2%B7%20Linux%20%C2%B7%20Android%20%C2%B7%20Web-1f1b14">
+  <a href="https://github.com/Moalei/life/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Moalei/life/actions/workflows/ci.yml/badge.svg"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/today.png" alt="Life's Today screen" width="860">
+</p>
+
+Think Notion + Trello, aimed at everyday life, in the look of a paper planner. It runs as a desktop app on
+Windows, Mac and Linux, as an Android app, or in any browser, and you can move your data between them with a
+single backup file.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/money-networth.png" alt="Net worth, assets and projections"></td>
+    <td width="50%"><img src="docs/screenshots/money-plan.png" alt="Zero-based monthly budget plan"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/calendar.png" alt="Calendar"></td>
+    <td width="50%"><img src="docs/screenshots/today-dark.png" alt="Dark theme"></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/phone-today.png" alt="Life on a phone" width="240">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/phone-money.png" alt="Money on a phone" width="240">
+</p>
 
 ## Get it running
+
+Download the file for your device from the **[latest release](https://github.com/Moalei/life/releases/latest)**.
+
+
 
 **Windows — no setup:** double-click `Life-<version>-windows-portable.exe`. That's the whole app in one file:
 no installer, no admin rights, nothing else to download. (It uses Microsoft Edge WebView2, which is part of
@@ -34,6 +73,16 @@ host the `app` folder on any static web host.
 - **System notifications** for reminders when Life is in the background, plus the in-app ones.
 - Only one copy runs at a time; it remembers its window size and position; links open in your browser.
 
+### The Android app
+
+`Life-<version>-android.apk` is the same app on your phone: everything stays on the phone (saved as you go, daily
+copies for 30 days), reminders are handed to Android so they still appear while Life is closed (it asks
+permission for notifications the first time you have one), and *Export / Import backup* use Android's own file
+picker, so you can move your data between phone and computer.
+
+To install, copy the `.apk` to the phone, open it and allow *Install unknown apps* for the app you opened it from.
+It is signed with a private key, so updates install over the top without losing data.
+
 ### Moving between computers
 
 Everything is in *Settings → Your data*, and backups work across Windows, Mac, Linux and the web version:
@@ -56,7 +105,7 @@ Everything is in *Settings → Your data*, and backups work across Windows, Mac,
 | **Tasks & Boards** | Multiple kanban boards with drag & drop, checklists, labels, priorities, due dates; list view with filters |
 | **Habits** | Per-weekday schedules, 14-day grid, streaks, 30-day rates |
 | **Goals** | Milestone-driven progress, target dates, areas of life |
-| **Finance** | Ledger with running balances + CSV export, accounts & net worth, budgets, savings goals, recurring bills/paychecks that auto-post |
+| **Money** | A full financial centre: ledger with running balances + CSV export, accounts, **assets & investments** (gain/loss, value history), **loans** (payoff dates, record payments, avalanche vs snowball planner), **net worth** (trend + 1/5/10-year projection), **budget planning** (zero-based monthly plan, limits, 12-month cash forecast), savings goals, recurring bills/paychecks that auto-post |
 | **Meals** | Weekly planner, recipes, calorie tracking, auto-built grocery list, copy last week |
 | **Fitness** | Workout log with sets/reps/weight, routines + weekly schedule, strength progress, body metrics |
 | **Journal & Health** | Mood, energy, sleep, water, daily journal and trends |
@@ -78,7 +127,7 @@ Life is designed like a paper planner rather than a dashboard template:
 ## Make it yours
 
 *Settings* lets you switch modules on/off, reorder and resize dashboard widgets, change theme and accent colour,
-currency, week start, units, calorie/water/sleep goals, meal slots, and finance categories (Finance → Budgets).
+currency, week start, units, calorie/water/sleep goals, meal slots, and finance categories (Money → Budget → Limits & categories).
 
 Deleted something by mistake? Every delete, import and "erase everything" shows an **Undo** button for a few
 seconds (or press Ctrl/⌘ + Z).
@@ -109,6 +158,7 @@ npm run dev              # web app with hot reload, http://localhost:5173
 npm run desktop          # desktop app with hot reload (needs Rust: https://rustup.rs)
 npm run desktop:build    # desktop app for this computer -> src-tauri/target/release/ (on a Mac: Life.app + .dmg)
 npm run desktop:linux    # Linux AppImage + .deb, built in Docker (from any OS) -> ./release
+npm run android:build    # Android APK -> src-tauri/gen/android/app/build/outputs (needs Android Studio's SDK + NDK, see below)
 npm run package          # everything for a release -> ./release (portable exe, web zip, source zip)
 ```
 
@@ -117,5 +167,17 @@ exe + installer, the Mac .dmg + zipped app (a Mac app can only be built on a Mac
 from Windows or Linux) and the Linux AppImage + .deb, and attaches them to the release. Bump `version` in
 `package.json` first (the desktop app reads it from there).
 
+Android: install Android Studio, then with the SDK location in `ANDROID_HOME`, an NDK in `NDK_HOME`, the JDK in
+`JAVA_HOME` (Studio's bundled `jbr`) and `rustup target add aarch64-linux-android`, run `npx tauri android build --apk
+--target aarch64`. Set `LIFE_KEYSTORE_PROPS` to a properties file (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`) to sign the release build; keep that key safe, since the same key is needed for every update.
+`npx tauri android dev` runs it on a connected phone or emulator.
+
 To add a module: add its type(s) to `types.ts` and an array to `Lists` / `defaultData()`, build a page in
 `pages/`, then register it in `lib/nav.ts` and the router in `App.tsx`.
+
+## Licence
+
+Life is free and open source under the [MIT licence](LICENSE). Contributions are welcome, see
+[CONTRIBUTING.md](CONTRIBUTING.md); release history is in the [changelog](CHANGELOG.md), and
+[SECURITY.md](SECURITY.md) explains how to report a vulnerability.
