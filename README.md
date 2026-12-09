@@ -47,6 +47,9 @@ colors, a serif for headings, and a different color for each part of your life.
 
 ## Get it running
 
+Want a look first? **[Open the live demo](https://moalei.github.io/life/)** in your browser. It is the web version, and
+everything you enter stays in that browser on your device. Choose *Look around with sample data* on the first screen.
+
 Download the file for your device from the **[latest release](https://github.com/Moalei/life/releases/latest)**.
 
 **Windows (no setup):** double-click `Life-<version>-windows-portable.exe`. That's the whole app in one file:
