@@ -1,6 +1,6 @@
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 @media (max-width: 1000px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 620px) { .grid-4, .grid-3 { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .grid-4, .grid-3 { grid-template-columns: minmax(0, 1fr); } }
 
 /* ============================ Today ============================ */
 .hero { display: grid; grid-template-columns: 1fr minmax(240px, 320px); gap: 32px; align-items: start; margin-bottom: 22px; }
@@ -8,7 +8,7 @@
 .hero-date { margin-top: 8px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); font-weight: 650; }
 .hero-greet { margin-top: 18px; font-family: var(--font-display); font-style: italic; font-variation-settings: 'SOFT' 100; font-size: 1.5rem; font-weight: 400; }
 .hero-summary { margin-top: 6px; max-width: 58ch; line-height: 1.55; font-size: 1.02rem; }
-@media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 20px; } }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 
 /* sticky notes */
 .sticky { position: relative; padding: 20px 18px 16px; color: var(--sticky-ink); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08), 0 14px 22px -14px rgba(60, 40, 0, 0.5); border-radius: 2px 2px 14px 2px; transition: transform 0.2s; }
@@ -30,6 +30,7 @@
 .ds-tick i { position: absolute; top: 10px; left: -14px; width: 28px; text-align: center; font-style: normal; font-size: 0.68rem; color: var(--muted); }
 .ds-ev { --c: var(--accent); position: absolute; height: 22px; border-radius: 6px; background: var(--c); min-width: 8px; }
 .ds-label { position: absolute; left: calc(100% + 3px); top: 0; line-height: 22px; white-space: nowrap; font-size: 0.78rem; font-weight: 650; padding: 0 5px; border-radius: 5px; background: var(--surface); z-index: 5; }
+.ds-ev.flip .ds-label { left: auto; right: calc(100% + 3px); }
 .ds-label em { font-style: normal; font-weight: 500; color: var(--muted); font-size: 0.72rem; margin-left: 2px; }
 .ds-ev:hover { filter: brightness(1.08); z-index: 3; }
 .ds-now { position: absolute; top: -6px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--accent); border-radius: 2px; z-index: 4; }
@@ -80,7 +81,7 @@
 .cal-col.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
 .cal-col-head { padding: 10px; display: flex; flex-direction: column; align-items: center; border-bottom: 1px dashed var(--border-strong); cursor: pointer; }
 .cal-col-head strong { font-family: var(--font-display); font-size: 1.4rem; }
-@media (max-width: 900px) { .cal-week { grid-template-columns: 1fr; } .cal-cell { min-height: 80px; } }
+@media (max-width: 900px) { .cal-week { grid-template-columns: minmax(0, 1fr); } .cal-cell { min-height: 80px; } }
 
 /* ============================ Boards ============================ */
 .kanban { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 14px; align-items: flex-start; }
@@ -129,7 +130,7 @@
 
 /* ============================ Notes / Journal ============================ */
 .notes-layout { display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start; }
-@media (max-width: 860px) { .notes-layout { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .notes-layout { grid-template-columns: minmax(0, 1fr); } }
 .notes-list { position: sticky; top: 0; max-height: calc(100vh - 140px); overflow-y: auto; }
 .notes-editor { min-height: 480px; }
 .note-row { display: flex; gap: 8px; align-items: center; width: 100%; border: none; background: none; padding: 8px 10px; border-radius: 9px; }
@@ -181,7 +182,7 @@
 .toast-card .notif-ico { color: var(--accent); }
 
 .journal-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 1000px) { .journal-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .journal-grid { grid-template-columns: minmax(0, 1fr); } }
 .auto-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; align-items: start; }
 .card-head h2 .icon-tile { flex-shrink: 0; }
 

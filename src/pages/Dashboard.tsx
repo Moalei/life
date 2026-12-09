@@ -263,7 +263,7 @@ function DayStrip({ items }: { items: CalItem[] }) {
         {placed.map(({ i, s, e, lane }) => (
           <span
             key={i.key}
-            className="ds-ev"
+            className={cx('ds-ev', (s - from) / span > 0.55 && 'flip')}
             title={`${i.title} · ${fmtTime(i.event!.start)}`}
             style={{ left: `${((s - from) / span) * 100}%`, width: `${Math.max(((e - s) / span) * 100, 4)}%`, top: lane * laneH + 4, '--c': i.color } as CSSProperties}
           >
