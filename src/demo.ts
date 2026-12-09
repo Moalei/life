@@ -15,18 +15,18 @@ export function makeDemo(settings: Settings): Data {
   const pick = <T,>(arr: T[]) => arr[Math.floor(r() * arr.length)]
   const mondayThisWeek = startOfWeek(today, 1)
 
-  d.settings = { ...settings, name: settings.name || 'Jordan' }
+  d.settings = { ...settings }
 
   // ---- Calendar
   d.events = [
-    { id: 'e1', title: 'Team standup', date: addDays(mondayThisWeek, -28), allDay: false, start: '09:30', end: '09:45', color: '#3f7cac', repeat: 'weekly', remind: 10 },
-    { id: 'e2', title: 'Yoga class', date: addDays(mondayThisWeek, 2 - 28), allDay: false, start: '18:00', end: '19:00', color: '#4b8f4e', repeat: 'weekly', location: 'Studio on 5th' },
-    { id: 'e3', title: 'Dentist', date: addDays(today, 3), allDay: false, start: '14:00', end: '15:00', color: '#c93a3a', repeat: 'none', location: 'Downtown clinic', remind: 60 },
-    { id: 'e4', title: 'Dinner with Sam', date: addDays(today, 1), allDay: false, start: '19:00', end: '21:00', color: '#c24d6b', repeat: 'none', remind: 30 },
-    { id: 'e5', title: "Mom’s birthday", date: addDays(today, 12), allDay: true, color: '#d98a1f', repeat: 'yearly', remind: 1440 },
-    { id: 'e6', title: 'Weekend trip', date: addDays(today, 9), endDate: addDays(today, 11), allDay: true, color: '#2b8a82', repeat: 'none' },
-    { id: 'e7', title: 'Deep work block', date: today, allDay: false, start: '10:00', end: '12:00', color: '#8c5ba6', repeat: 'none' },
-    { id: 'e8', title: 'Call the landlord', date: today, allDay: false, start: '16:30', end: '16:45', color: '#667a92', repeat: 'none' },
+    { id: 'e1', title: 'Team standup', date: addDays(mondayThisWeek, -28), allDay: false, start: '09:30', end: '09:45', color: '#3f7cac', repeat: 'weekly', remind: 10, category: 'events-work' },
+    { id: 'e2', title: 'Yoga class', date: addDays(mondayThisWeek, 2 - 28), allDay: false, start: '18:00', end: '19:00', color: '#4b8f4e', repeat: 'weekly', location: 'Studio on 5th', category: 'events-personal' },
+    { id: 'e3', title: 'Dentist', date: addDays(today, 3), allDay: false, start: '14:00', end: '15:00', color: '#c93a3a', repeat: 'none', location: 'Downtown clinic', remind: 60, category: 'events-personal' },
+    { id: 'e4', title: 'Dinner with Sam', date: addDays(today, 1), allDay: false, start: '19:00', end: '21:00', color: '#c24d6b', repeat: 'none', remind: 30, category: 'events-personal' },
+    { id: 'e5', title: "Mom’s birthday", date: addDays(today, 12), allDay: true, color: '#d98a1f', repeat: 'yearly', remind: 1440, category: 'events-home' },
+    { id: 'e6', title: 'Weekend trip', date: addDays(today, 9), endDate: addDays(today, 11), allDay: true, color: '#2b8a82', repeat: 'none', category: 'events-personal' },
+    { id: 'e7', title: 'Deep work block', date: today, allDay: false, start: '10:00', end: '12:00', color: '#8c5ba6', repeat: 'none', category: 'events-work' },
+    { id: 'e8', title: 'Call the landlord', date: today, allDay: false, start: '16:30', end: '16:45', color: '#667a92', repeat: 'none', category: 'events-home' },
   ]
 
   // ---- Tasks & boards
@@ -205,6 +205,12 @@ export function makeDemo(settings: Settings): Data {
   }))
 
   // ---- Habits & daily logs
+  d.habits = [
+    { id: 'habit-vitamins', name: 'Take vitamins', icon: '💊', color: '#d98a1f', days: [0, 1, 2, 3, 4, 5, 6], category: 'habits-morning' },
+    { id: 'habit-read', name: 'Read 20 minutes', icon: '📖', color: '#8c5ba6', days: [0, 1, 2, 3, 4, 5, 6], category: 'habits-evening' },
+    { id: 'habit-move', name: 'Move your body', icon: '🏃', color: '#4b8f4e', days: [0, 1, 2, 3, 4, 5, 6], category: 'habits-afternoon' },
+    { id: 'habit-tidy', name: '10-minute tidy', icon: '🧹', color: '#d98a1f', days: [1, 2, 3, 4, 5], category: 'habits-evening' },
+  ]
   d.habitLogs = {}
   for (const h of d.habits) {
     d.habitLogs[h.id] = []
@@ -225,12 +231,12 @@ export function makeDemo(settings: Settings): Data {
   }
   d.days[today] = { focus: 'Finish the report and book flights', water: 3 }
 
-  d.habits[0].remindAt = '20:00'
+  d.habits[1].remindAt = '20:00'
   d.reminders = [
-    { id: 'rm1', title: 'Take vitamins', date: addDays(today, -30), time: '08:30', repeat: 'daily' },
-    { id: 'rm2', title: 'Water the plants', date: addDays(today, -14), time: '18:00', repeat: 'weekly' },
-    { id: 'rm3', title: 'Call Mom back', date: addDays(today, 1), time: '18:30', repeat: 'none' },
-    { id: 'rm4', title: 'Submit expense report', date: addDays(today, 3), time: '10:00', repeat: 'none', notes: 'Attach the receipts from the trip' },
+    { id: 'rm1', title: 'Take vitamins', date: addDays(today, -30), time: '08:30', repeat: 'daily', category: 'reminders-morning' },
+    { id: 'rm2', title: 'Water the plants', date: addDays(today, -14), time: '18:00', repeat: 'weekly', category: 'reminders-evening' },
+    { id: 'rm3', title: 'Call Mom back', date: addDays(today, 1), time: '18:30', repeat: 'none', category: 'reminders-evening' },
+    { id: 'rm4', title: 'Submit expense report', date: addDays(today, 3), time: '10:00', repeat: 'none', notes: 'Attach the receipts from the trip', category: 'reminders-morning' },
   ]
 
   // ---- Goals
@@ -265,13 +271,14 @@ export function makeDemo(settings: Settings): Data {
   d.notes = [
     {
       id: 'n1',
+      category: 'notes-personal',
       title: 'Welcome to Life',
       icon: '👋',
       pinned: true,
       updatedAt: Date.now(),
       body: `# Welcome to Life\n\nThis is your **personal operating system**. Everything lives on your device — nothing is uploaded.\n\n## Make it yours\n- Turn modules on or off in *Settings*\n- Rearrange the dashboard with *Customize*\n- Build your own trackers with **Collections** (books, plants, gifts…)\n\n## Quick tips\n- [x] Press Ctrl/⌘ + K to search or jump anywhere\n- [ ] Add your first event in the Calendar\n- [ ] Back up your data from Settings\n\n> Notes support markdown: headings, lists, checkboxes, **bold**, *italic*, \`code\` and [links](https://example.com).`,
     },
-    { id: 'n2', title: 'Gift ideas', icon: '🎁', updatedAt: Date.now() - 86400000, body: "## Mom\n- Pottery class voucher\n- Herb garden kit\n\n## Sam\n- Trail running shoes\n- Good coffee beans" },
+    { id: 'n2', title: 'Gift ideas', category: 'notes-personal', icon: '🎁', updatedAt: Date.now() - 86400000, body: "## Mom\n- Pottery class voucher\n- Herb garden kit\n\n## Sam\n- Trail running shoes\n- Good coffee beans" },
   ]
 
   // ---- Custom collection

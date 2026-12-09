@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import type { DateStr, Reminder, Repeat } from '../types'
-import { Card, Check, Empty, Field, Modal, PageHeader, cx } from '../components/ui'
+import { Card, Check, Empty, Field, Modal, PageHeader, Segmented, cx } from '../components/ui'
+import { CategoryChips, CategorySelect, CategoryTag } from '../components/Categories'
+import { groupByCategory, matchesCategory, useCategories, type CategoryFilter } from '../lib/categories'
 import { addDays, fmtLong, fmtTime, relativeDay, todayStr } from '../lib/date'
 import { atTime, nextOccurrence } from '../lib/reminders'
 import { Icon } from '../components/Icon'
@@ -82,6 +84,9 @@ function ReminderModal({ reminder, onClose }: { reminder?: Reminder; onClose: ()
             </Field>
           )}
         </div>
+        <Field label="Category" hint="Group reminders, e.g. Morning or Errands. Manage categories in Settings.">
+          <CategorySelect scope="reminders" value={r.category} onChange={(category) => setR({ ...r, category })} />
+        </Field>
         <Field label="Notes">
           <textarea rows={3} value={r.notes ?? ''} onChange={(e) => setR({ ...r, notes: e.target.value })} />
         </Field>
@@ -93,7 +98,12 @@ function ReminderModal({ reminder, onClose }: { reminder?: Reminder; onClose: ()
 const whenLabel = (date: DateStr, time: string) => `${relativeDay(date)} · ${fmtTime(time)}`
 
 export default function RemindersPage() {
-  const reminders = useStore((s) => s.reminders)
+  const allReminders = useStore((s) => s.reminders)
+  const cats = useCategories('reminders')
+  const [filter, setFilter] = useState<CategoryFilter>('all')
+  const [view, setView] = useState<'when' | 'category'>('when')
+  const [newCat, setNewCat] = useState<string | undefined>(undefined)
+  const reminders = useMemo(() => allReminders.filter((r) => matchesCategory(filter, r.category, cats)), [allReminders, filter, cats])
   const notifyOn = useStore((s) => s.settings.notify.enabled)
   const add = useStore((s) => s.add)
   const update = useStore((s) => s.update)
@@ -114,11 +124,20 @@ export default function RemindersPage() {
     }
   }, [reminders, now])
 
+  const upcomingOrder = (r: Reminder) => (r.repeat === 'none' ? atTime(r.date, r.time) : (nextOccurrence(r, now) ?? Infinity))
+  const byCategory = useMemo(
+    () => groupByCategory(reminders.filter((r) => !(r.repeat === 'none' && r.done)).sort((a, b) => upcomingOrder(a) - upcomingOrder(b)), cats),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [reminders, cats, now],
+  )
+  const labelFor = (r: Reminder) =>
+    r.repeat === 'none' ? whenLabel(r.date, r.time) : `${REPEAT_LABEL[r.repeat]} · ${fmtTime(r.time)}`
+
   const row = (r: Reminder, label: string, overdue = false) => (
     <div key={r.id} className="list-item clickable" onClick={() => setModal({ reminder: r })}>
       {r.repeat === 'none' ? <Check checked={!!r.done} onChange={() => update('reminders', r.id, { done: !r.done })} label="Mark done" /> : <span className="muted" style={{ display: 'inline-grid' }}><Icon name="repeat" size={16} /></span>}
       <div className="grow" style={{ minWidth: 0 }}>
-        <div className={cx('truncate', r.done && 'done')}>{r.title}</div>
+        <div className={cx('truncate', r.done && 'done')}>{r.title} {view === 'when' && <CategoryTag scope="reminders" id={r.category} />}</div>
         {r.notes && <div className="tiny muted truncate">{r.notes}</div>}
       </div>
       <span className={cx('small', overdue ? 'neg' : 'muted')}>{label}</span>
@@ -148,13 +167,23 @@ export default function RemindersPage() {
           onSubmit={(e) => {
             e.preventDefault()
             if (!title.trim()) return
-            add('reminders', { title: title.trim(), date, time, repeat: 'none' })
+            add('reminders', { title: title.trim(), date, time, repeat: 'none', category: newCat })
             setTitle('')
           }}
         >
           <input className="grow" style={{ minWidth: 200 }} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Remind me to…" aria-label="Reminder text" />
           <input type="date" style={{ width: 150 }} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" />
           <input type="time" style={{ width: 138 }} value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" required />
+          {cats.length > 0 && (
+            <select style={{ width: 140 }} value={newCat ?? ''} onChange={(e) => setNewCat(e.target.value || undefined)} aria-label="Category">
+              <option value="">No category</option>
+              {cats.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          )}
           <button className="btn btn-primary">Add</button>
         </form>
         <div className="row gap-s wrap" style={{ marginTop: 10 }}>
@@ -172,12 +201,28 @@ export default function RemindersPage() {
         </div>
       </Card>
 
-      {reminders.length === 0 && (
+      {allReminders.length > 0 && (
+        <div className="row gap wrap" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <CategoryChips scope="reminders" value={filter} onChange={setFilter} items={allReminders} />
+          {cats.length > 0 && <Segmented options={[{ id: 'when', label: 'By date' }, { id: 'category', label: 'By category' }]} value={view} onChange={setView} />}
+        </div>
+      )}
+
+      {allReminders.length === 0 && (
         <Card>
           <Empty art="bell" title="Nothing to remember yet" text="Add one above — or set reminders on events, tasks and habits." />
         </Card>
       )}
 
+      {view === 'category' && cats.length > 0 ? (
+        <div className="stack" style={{ gap: 16 }}>
+          {byCategory.map(({ cat, items }) => (
+            <Card key={cat?.id ?? 'none'} title={<span className="cat-group-head" style={{ ['--c' as string]: cat?.color ?? 'var(--muted)', margin: 0 }}><i /> {cat?.name ?? 'No category'}</span>} pad={false}>
+              <div className="list" style={{ padding: '4px 12px' }}>{items.map((r) => row(r, labelFor(r), r.repeat === 'none' && atTime(r.date, r.time) < now))}</div>
+            </Card>
+          ))}
+        </div>
+      ) : (
       <div className="stack" style={{ gap: 16 }}>
         {groups.overdue.length > 0 && (
           <Card title={<span className="neg">Past due</span>} pad={false}>
@@ -204,6 +249,7 @@ export default function RemindersPage() {
           </Card>
         )}
       </div>
+      )}
       {modal && <ReminderModal reminder={modal.reminder} onClose={() => setModal(null)} />}
     </div>
   )

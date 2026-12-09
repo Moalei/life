@@ -404,3 +404,18 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
   .app { display: block; }
   .main { overflow: visible; }
 }
+
+/* ---------- Categories */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.cat-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 12px; font-size: 0.84rem; font-weight: 600; }
+.cat-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.cat-chip:hover { color: var(--text); }
+.cat-chip.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+.cat-count { opacity: 0.6; font-weight: 500; font-size: 0.78rem; }
+.cat-tag { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 0.72rem; font-weight: 650; white-space: nowrap; }
+.cat-group-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 650; font-size: 1.02rem; margin: 18px 0 6px; }
+.cat-group-head i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.cat-row { gap: 8px; }
+.cat-color { box-sizing: border-box; flex: none; width: 30px !important; min-width: 30px; height: 30px !important; padding: 0 !important; border: 1px solid var(--border-strong); border-radius: 50%; background: none; overflow: hidden; flex: none; }
+.cat-color::-webkit-color-swatch-wrapper { padding: 0; }
+.cat-color::-webkit-color-swatch { border: none; border-radius: 50%; }

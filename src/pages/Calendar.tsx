@@ -7,6 +7,8 @@ import EventModal from '../components/EventModal'
 import TaskModal from '../components/TaskModal'
 import { useMoney } from '../lib/hooks'
 import { Icon } from '../components/Icon'
+import { CategoryChips } from '../components/Categories'
+import { matchesCategory, useCategories, type CategoryFilter } from '../lib/categories'
 
 export interface CalItem {
   key: string
@@ -24,15 +26,16 @@ export interface CalItem {
 type View = 'month' | 'week' | 'agenda'
 type Layer = 'tasks' | 'workouts' | 'bills'
 
-export function useCalendarItems(layers: Set<Layer>) {
+export function useCalendarItems(layers: Set<Layer>, category: CategoryFilter = 'all') {
   const { events, tasks, workouts, routines, routineSchedule, recurring } = useStore()
+  const cats = useCategories('events')
   const money = useMoney()
   return useMemo(() => {
     const today = todayStr()
     return (date: DateStr): CalItem[] => {
       const items: CalItem[] = []
       for (const e of events) {
-        if (occursOn(e, date))
+        if (matchesCategory(category, e.category, cats) && occursOn(e, date))
           items.push({ key: `e${e.id}`, kind: 'event', title: e.title, color: e.color, allDay: e.allDay || (!!e.endDate && e.endDate > e.date), start: e.start, time: e.allDay ? undefined : fmtTime(e.start), event: e })
       }
       if (layers.has('tasks'))
@@ -53,7 +56,7 @@ export function useCalendarItems(layers: Set<Layer>) {
         }
       return items.sort(timeSort)
     }
-  }, [events, tasks, workouts, routines, routineSchedule, recurring, layers, money])
+  }, [events, tasks, workouts, routines, routineSchedule, recurring, layers, money, category, cats])
 }
 
 export default function CalendarPage() {
@@ -65,7 +68,9 @@ export default function CalendarPage() {
   const [eventModal, setEventModal] = useState<{ event?: CalEvent; date?: DateStr } | null>(null)
   const [taskModal, setTaskModal] = useState<{ task?: Task; due?: DateStr } | null>(null)
   const [dayPanel, setDayPanel] = useState<DateStr | null>(null)
-  const itemsFor = useCalendarItems(layers)
+  const [category, setCategory] = useState<CategoryFilter>('all')
+  const allEvents = useStore((s) => s.events)
+  const itemsFor = useCalendarItems(layers, category)
   const today = todayStr()
 
   const step = (dir: number) => setCursor((c) => (view === 'month' ? addMonths(c, dir) : addDays(c, dir * (view === 'week' ? 7 : 14))))
@@ -124,6 +129,7 @@ export default function CalendarPage() {
           </>
         }
       />
+      {allEvents.length > 0 && <CategoryChips scope="events" value={category} onChange={setCategory} items={allEvents} />}
       <div className="row gap wrap" style={{ marginBottom: 14 }}>
         <span className="muted small">Show:</span>
         {(

@@ -7,7 +7,6 @@ import { DAY_NAMES, addDays, fmtShort, orderedDayNames, startOfWeek, todayStr, w
 import { Icon } from '../components/Icon'
 
 type Tab = 'log' | 'plan' | 'body'
-const KINDS = ['Strength', 'Run', 'Walk', 'Cycle', 'Swim', 'Yoga', 'HIIT', 'Sport', 'Other']
 
 export default function FitnessPage() {
   const [tab, setTab] = useState<Tab>('log')
@@ -39,6 +38,7 @@ export function WorkoutModal({ workout, date, routineId, onClose }: { workout?: 
   const update = useStore((s) => s.update)
   const remove = useStore((s) => s.remove)
   const unit = useStore((s) => s.settings.weightUnit)
+  const kinds = useStore((s) => s.settings.workoutKinds)
   const history = useStore((s) => s.workouts)
 
   const fromRoutine = (id?: string): Partial<Workout> => {
@@ -115,7 +115,7 @@ export function WorkoutModal({ workout, date, routineId, onClose }: { workout?: 
           </Field>
           <Field label="Type">
             <select value={w.kind} onChange={(e) => setW({ ...w, kind: e.target.value })}>
-              {KINDS.map((k) => (
+              {[...new Set([...kinds, w.kind])].map((k) => (
                 <option key={k}>{k}</option>
               ))}
             </select>

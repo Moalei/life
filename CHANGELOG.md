@@ -19,6 +19,15 @@
   back), a status bar that follows your theme, and multi-window support for Samsung and other phones.
 - A proper launcher icon (adaptive, with themed-icon support).
 
+**Categories and customisation**
+- **Categories** for habits, reminders, calendar events and notes: group and filter by Morning / Afternoon / Evening,
+  Work / Home, or anything you like. Each has a colour and an order; manage them in Settings → Categories.
+  Reminders can be viewed by date or by category; picking an event category sets its colour.
+- Goal areas, workout types and meal slots are now lists you edit in Settings → Your lists.
+- Repeating tasks: set a task to repeat and checking it off schedules the next one. Habits can have notes.
+- Phone: swipe right to open the menu and left to close it; the Android back button closes the menu or a dialog first.
+- A new install is now completely blank: no starter habits, and sample data keeps your own name instead of "Jordan".
+
 **Fixes & polish**
 - Loading sample data no longer claims you just exported a backup.
 - The Today timeline's "now" marker no longer cuts through its "No timed plans" message.

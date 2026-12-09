@@ -1,6 +1,7 @@
 import { ACCENTS, useStore } from '../store'
 import type { ModuleId, WidgetId } from '../types'
-import { Card, Field, PageHeader, Segmented, Swatches } from '../components/ui'
+import { Card, Field, PageHeader, Segmented, Swatches, TagInput } from '../components/ui'
+import { CategoriesEditor } from '../components/Categories'
 import { NAV } from '../lib/nav'
 import { sendTestNotification } from '../lib/notify'
 import { REMIND_OPTIONS } from '../lib/reminders'
@@ -111,9 +112,25 @@ export default function SettingsPage() {
                 <input type="number" min={1} max={14} step={0.5} value={settings.sleepGoal} onChange={(e) => patch({ sleepGoal: Number(e.target.value) || 8 })} />
               </Field>
             </div>
-            <Field label="Meal slots" hint="Comma separated — e.g. Breakfast, Lunch, Dinner, Snack">
-              <input defaultValue={settings.mealSlots.join(', ')} onBlur={(e) => { const v = e.target.value.split(',').map((s) => s.trim()).filter(Boolean); if (v.length) patch({ mealSlots: v }) }} />
+          </div>
+        </Card>
+
+        <Card title="Categories">
+          <CategoriesEditor />
+        </Card>
+
+        <Card title="Your lists" actions={<span className="muted small">Type a name and press Enter</span>}>
+          <div className="form">
+            <Field label="Meal slots" hint="The meals you plan each day">
+              <TagInput value={settings.mealSlots} onChange={(v) => v.length && patch({ mealSlots: v })} placeholder="Add a meal…" />
             </Field>
+            <Field label="Goal areas" hint="The parts of life your goals belong to">
+              <TagInput value={settings.goalAreas} onChange={(v) => v.length && patch({ goalAreas: v })} placeholder="Add an area…" />
+            </Field>
+            <Field label="Workout types" hint="The kinds of workout you log">
+              <TagInput value={settings.workoutKinds} onChange={(v) => v.length && patch({ workoutKinds: v })} placeholder="Add a type…" />
+            </Field>
+            <p className="muted small">Spending and income categories live in Money → Budget → Limits &amp; categories.</p>
           </div>
         </Card>
 

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AppNotification, Data, DateStr, DayLog, ID, ListKey, Lists, Settings, Transaction } from './types'
+import type { AppNotification, Category, CategoryScope, Data, DateStr, DayLog, ID, ListKey, Lists, Settings, Transaction } from './types'
 import { addDays, addMonths, todayStr } from './lib/date'
 import { makeDemo } from './demo'
 import { STORAGE_KEY, createStorage, serialize } from './lib/persist'
@@ -14,6 +14,14 @@ export const uid = (): ID =>
 
 export const ACCENTS = ['#cb492c', '#b85821', '#9f6913', '#428145', '#27817a', '#3d78a6', '#3a62c9', '#8c5ba6', '#bc4a67', '#3b3226']
 const OLD_DEFAULT_ACCENTS = ['#6d5efc', '#d94f30'] // earlier defaults
+
+const cat = (scope: string, name: string, color: string): Category => ({ id: `${scope}-${name.toLowerCase()}`, name, color })
+/** Starter groups. All of them can be renamed, recoloured, reordered or deleted in Settings. */
+export const defaultCategories = (): Record<CategoryScope, Category[]> => {
+  const dayParts = (scope: string) => [cat(scope, 'Morning', '#d98a1f'), cat(scope, 'Afternoon', '#3f7cac'), cat(scope, 'Evening', '#8c5ba6')]
+  const life = (scope: string) => [cat(scope, 'Personal', '#cb492c'), cat(scope, 'Work', '#3f7cac'), cat(scope, 'Home', '#4b8f4e')]
+  return { habits: dayParts('habits'), reminders: dayParts('reminders'), events: life('events'), notes: life('notes') }
+}
 
 export const defaultSettings = (): Settings => ({
   name: '',
@@ -52,6 +60,9 @@ export const defaultSettings = (): Settings => ({
   waterGoal: 8,
   sleepGoal: 8,
   mealSlots: ['Breakfast', 'Lunch', 'Dinner', 'Snack'],
+  goalAreas: ['Health', 'Fitness', 'Money', 'Career', 'Growth', 'Relationships', 'Home', 'Fun', 'Other'],
+  workoutKinds: ['Strength', 'Run', 'Walk', 'Cycle', 'Swim', 'Yoga', 'HIIT', 'Sport', 'Other'],
+  categories: defaultCategories(),
   planExtraIncome: 0,
   expenseCats: ['Housing', 'Groceries', 'Dining out', 'Transport', 'Utilities', 'Health', 'Fun', 'Shopping', 'Subscriptions', 'Travel', 'Other'],
   incomeCats: ['Salary', 'Freelance', 'Gifts', 'Interest', 'Other'],
@@ -89,11 +100,7 @@ export const defaultData = (): Data => ({
   routines: [],
   workouts: [],
   metrics: [],
-  habits: [
-    { id: 'habit-read', name: 'Read 20 minutes', icon: '📖', color: '#8c5ba6', days: [0, 1, 2, 3, 4, 5, 6] },
-    { id: 'habit-move', name: 'Move your body', icon: '🏃', color: '#4b8f4e', days: [0, 1, 2, 3, 4, 5, 6] },
-    { id: 'habit-tidy', name: '10-minute tidy', icon: '🧹', color: '#d98a1f', days: [1, 2, 3, 4, 5] },
-  ],
+  habits: [],
   goals: [],
   notes: [],
   collections: [],
@@ -147,6 +154,7 @@ export const normalize = (raw: Partial<Data>): Data => {
   s.modules = { ...base.settings.modules, ...(raw.settings?.modules ?? {}) }
   if (OLD_DEFAULT_ACCENTS.includes(s.accent)) s.accent = base.settings.accent // retire the original violet default
   s.notify = { ...base.settings.notify, ...(raw.settings?.notify ?? {}) }
+  s.categories = { ...base.settings.categories, ...(raw.settings?.categories ?? {}) }
   // make sure any new widgets show up for existing users
   const have = new Set(s.widgets.map((w) => w.id))
   s.widgets = [...s.widgets, ...base.settings.widgets.filter((w) => !have.has(w.id))]

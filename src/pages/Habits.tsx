@@ -6,6 +6,8 @@ import { DAY_NAMES, addDays, fmtShort, weekday } from '../lib/date'
 import { COLORS, habitDue, habitStreak, useToday } from '../lib/hooks'
 import { Icon } from '../components/Icon'
 import { ask } from '../lib/dialog'
+import { CategoryChips, CategorySelect } from '../components/Categories'
+import { groupByCategory, matchesCategory, useCategories, type CategoryFilter } from '../lib/categories'
 
 export default function HabitsPage() {
   const { habits, habitLogs } = useStore()
@@ -15,13 +17,18 @@ export default function HabitsPage() {
   const remove = useStore((s) => s.remove)
   const today = useToday()
   const [edit, setEdit] = useState<Habit | 'new' | null>(null)
-  const blank = (): Omit<Habit, 'id'> => ({ name: '', icon: '⭐', color: COLORS[0], days: [0, 1, 2, 3, 4, 5, 6] })
+  const cats = useCategories('habits')
+  const [filter, setFilter] = useState<CategoryFilter>('all')
+  const blank = (): Omit<Habit, 'id'> => ({ name: '', icon: '⭐', color: COLORS[0], days: [0, 1, 2, 3, 4, 5, 6], category: cats.some((c) => c.id === filter) ? filter : undefined })
   const [draft, setDraft] = useState<Omit<Habit, 'id'>>(blank())
-  const active = habits.filter((h) => !h.archived)
+  const allActive = habits.filter((h) => !h.archived)
+  const active = allActive.filter((h) => matchesCategory(filter, h.category, cats))
+  const groups = filter === 'all' && cats.length > 0 ? groupByCategory(active, cats) : [{ cat: null, items: active }]
+  const showHeads = groups.length > 1 || (groups[0]?.cat ?? null) !== null
   const archived = habits.filter((h) => h.archived)
   const days = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13))
 
-  const dueToday = active.filter((h) => habitDue(h, today))
+  const dueToday = allActive.filter((h) => habitDue(h, today))
   const doneToday = dueToday.filter((h) => habitLogs[h.id]?.includes(today)).length
 
   const rate = (h: Habit, n = 30) => {
@@ -54,7 +61,8 @@ export default function HabitsPage() {
           </button>
         }
       />
-      {active.length === 0 ? (
+      {allActive.length > 0 && <CategoryChips scope="habits" value={filter} onChange={setFilter} items={allActive} />}
+      {allActive.length === 0 ? (
         <Card>
           <Empty art="sprout" title="No habits yet" text="Start with one small thing you can do every day." />
         </Card>
@@ -76,7 +84,17 @@ export default function HabitsPage() {
                 </tr>
               </thead>
               <tbody>
-                {active.map((h) => (
+                {groups.flatMap(({ cat, items }) => [
+                  showHeads && (
+                    <tr key={'head-' + (cat?.id ?? 'none')} className="cat-head-row">
+                      <td colSpan={3 + days.length}>
+                        <span className="cat-group-head" style={{ ['--c' as string]: cat?.color ?? 'var(--muted)', margin: 0 }}>
+                          <i /> {cat?.name ?? 'No category'}
+                        </span>
+                      </td>
+                    </tr>
+                  ),
+                  ...items.map((h) => (
                   <tr key={h.id}>
                     <td>
                       <button className="habit-name" onClick={() => { setDraft({ ...h }); setEdit(h) }}>
@@ -98,7 +116,8 @@ export default function HabitsPage() {
                       )
                     })}
                   </tr>
-                ))}
+                  )),
+                ])}
               </tbody>
             </table>
           </div>
@@ -190,8 +209,14 @@ export default function HabitsPage() {
                 )}
               </div>
             </Field>
+            <Field label="Category" hint="Group habits, e.g. Morning or Evening. Manage categories in Settings.">
+              <CategorySelect scope="habits" value={draft.category} onChange={(category) => setDraft({ ...draft, category })} />
+            </Field>
             <Field label="Color">
               <Swatches value={draft.color} onChange={(c) => setDraft({ ...draft, color: c })} />
+            </Field>
+            <Field label="Notes">
+              <textarea rows={2} value={draft.notes ?? ''} onChange={(e) => setDraft({ ...draft, notes: e.target.value || undefined })} placeholder="Why it matters, how you’ll do it…" />
             </Field>
           </div>
         </Modal>

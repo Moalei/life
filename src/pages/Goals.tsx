@@ -7,7 +7,6 @@ import { diffDays, fmtShort, todayStr } from '../lib/date'
 import { goalProgress } from '../lib/hooks'
 import { Icon } from '../components/Icon'
 
-const AREAS = ['Health', 'Fitness', 'Money', 'Career', 'Growth', 'Relationships', 'Home', 'Fun', 'Other']
 
 export default function GoalsPage() {
   const { goals } = useStore()
@@ -15,6 +14,7 @@ export default function GoalsPage() {
   const update = useStore((s) => s.update)
   const remove = useStore((s) => s.remove)
   const [edit, setEdit] = useState<Goal | 'new' | null>(null)
+  const areas = useStore((s) => s.settings.goalAreas)
   const blank = (): Omit<Goal, 'id'> => ({ title: '', area: 'Growth', milestones: [], progress: 0, status: 'active' })
   const [draft, setDraft] = useState<Omit<Goal, 'id'>>(blank())
   const [newMs, setNewMs] = useState('')
@@ -140,7 +140,7 @@ export default function GoalsPage() {
               <Field label="Area of life">
                 <input list="areas" value={draft.area} onChange={(e) => setDraft({ ...draft, area: e.target.value })} />
                 <datalist id="areas">
-                  {AREAS.map((a) => (
+                  {areas.map((a) => (
                     <option key={a} value={a} />
                   ))}
                 </datalist>

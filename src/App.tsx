@@ -27,6 +27,7 @@ import { flushSave, onSaveError, takeStartupWarning } from './lib/persist'
 import { desktop, isComputerApp, isDesktop, modKey, openExternal } from './lib/platform'
 import TitleBar from './components/TitleBar'
 import { say } from './lib/dialog'
+import { useNavGestures } from './lib/gestures'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
   const [bell, setBell] = useState(false)
   const unread = useUnreadCount()
   useReminderEngine()
+  useNavGestures(navOpen, setNavOpen)
 
   const mainRef = useRef<HTMLElement>(null)
 

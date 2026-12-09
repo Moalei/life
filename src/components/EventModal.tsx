@@ -5,6 +5,8 @@ import { Field, Modal, Swatches } from './ui'
 import { COLORS } from '../lib/hooks'
 import { todayStr } from '../lib/date'
 import RemindSelect from './RemindSelect'
+import { CategorySelect } from './Categories'
+import { useCategories } from '../lib/categories'
 
 export default function EventModal({ event, date, onClose }: { event?: CalEvent; date?: DateStr; onClose: () => void }) {
   const add = useStore((s) => s.add)
@@ -14,6 +16,7 @@ export default function EventModal({ event, date, onClose }: { event?: CalEvent;
   const [e, setE] = useState<Omit<CalEvent, 'id'>>(
     event ?? { title: '', date: date ?? todayStr(), allDay: false, start: '09:00', end: '10:00', color: COLORS[1], repeat: 'none', remind: defaultRemind },
   )
+  const cats = useCategories('events')
   const set = <K extends keyof typeof e>(k: K, v: (typeof e)[K]) => setE((p) => ({ ...p, [k]: v }))
 
   const save = () => {
@@ -109,6 +112,9 @@ export default function EventModal({ event, date, onClose }: { event?: CalEvent;
         </Field>
         <Field label="Notes">
           <textarea value={e.notes ?? ''} onChange={(ev) => set('notes', ev.target.value)} />
+        </Field>
+        <Field label="Category" hint="Picking one also sets the colour. Manage categories in Settings.">
+          <CategorySelect scope="events" value={e.category} onChange={(category) => setE((p) => ({ ...p, category, color: cats.find((c) => c.id === category)?.color ?? p.color }))} />
         </Field>
         <Field label="Color">
           <Swatches value={e.color} onChange={(c) => set('color', c)} />

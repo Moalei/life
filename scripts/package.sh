@@ -20,7 +20,7 @@ echo "==> Building the desktop app v$VERSION (this also builds the web app)"
 npx tauri build --no-bundle
 mkdir -p "$OUT"
 case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) cp src-tauri/target/release/Life.exe "$OUT/Life-$VERSION-windows-portable.exe" ;;
+  MINGW*|MSYS*|CYGWIN*) cp src-tauri/target/release/Life.exe "$OUT/Life-$VERSION-windows-portable.exe" || echo "!! could not replace the portable exe (is it running? close Life and run again)" ;;
   Linux*) cp src-tauri/target/release/Life "$OUT/Life-$VERSION-linux-x86_64" ;;
   Darwin*) cp src-tauri/target/release/Life "$OUT/Life-$VERSION-macos" ;;
 esac
@@ -38,7 +38,8 @@ chmod +x "$STAGE/life-$VERSION-web/start.sh" "$STAGE/life-$VERSION-web/start.com
 zipdir "life-$VERSION-web" "life-$VERSION-web.zip"
 
 echo "==> Assembling the source package"
-tar --exclude=./node_modules --exclude=./dist --exclude=./release --exclude=./.vite --exclude=./.git --exclude=./src-tauri/target --exclude=./src-tauri/gen -cf - . | (cd "$STAGE/life-$VERSION-source" && tar xf -)
+# only what git tracks (or would track): no build output, no keys, but the Android project is included
+git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - | (cd "$STAGE/life-$VERSION-source" && tar xf -)
 zipdir "life-$VERSION-source" "life-$VERSION-source.zip"
 
 rm -rf "$STAGE"

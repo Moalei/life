@@ -1,3 +1,5 @@
+import { CategoryTag } from '../components/Categories'
+import { sortByCategory, useCategories } from '../lib/categories'
 import { position } from '../lib/finance'
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useStore } from '../store'
@@ -344,6 +346,7 @@ function RemindersWidget({ date, go }: { date: string; go: (p: string) => void }
               <div key={r.id} className="list-item">
                 {r.repeat === 'none' ? <Check checked={!!r.done} onChange={() => update('reminders', r.id, { done: !r.done })} /> : <span className="muted" style={{ display: 'inline-grid', width: 20, placeItems: 'center' }}><Icon name="repeat" size={15} /></span>}
                 <span className="grow truncate">{r.title}</span>
+                <CategoryTag scope="reminders" id={r.category} />
                 <span className={cx('small', late ? 'neg' : 'muted')}>{r.date < date && r.repeat === 'none' ? relativeDay(r.date) : fmtTime(r.time)}</span>
               </div>
             )
@@ -393,10 +396,11 @@ function TasksWidget({ date, onAdd, go }: { date: string; onAdd: () => void; go:
 }
 
 function HabitsWidget({ date, go }: { date: string; go: (p: string) => void }) {
+  const habitCats = useCategories('habits')
   const habits = useStore((s) => s.habits)
   const logs = useStore((s) => s.habitLogs)
   const toggle = useStore((s) => s.toggleHabit)
-  const due = habits.filter((h) => !h.archived && habitDue(h, date))
+  const due = sortByCategory(habits.filter((h) => !h.archived && habitDue(h, date)), habitCats)
   const done = due.filter((h) => logs[h.id]?.includes(date)).length
   return (
     <Card title="Habits" icon="repeat" actions={<button className="btn btn-sm btn-ghost" onClick={() => go('/habits')}>All →</button>}>
@@ -418,6 +422,7 @@ function HabitsWidget({ date, go }: { date: string; go: (p: string) => void }) {
                   <Check checked={on} color={h.color} onChange={() => toggle(h.id, date)} label={h.name} />
                   <span>{h.icon}</span>
                   <span className={cx('grow', on && 'done')}>{h.name}</span>
+                  <CategoryTag scope="habits" id={h.category} />
                   <span className="small muted streak">
                     <Icon name="flame" size={14} /> {habitStreak(h, logs[h.id] ?? [], date)}
                   </span>

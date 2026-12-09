@@ -19,6 +19,7 @@ export interface CalEvent {
   repeatUntil?: DateStr
   /** minutes before the start to notify (0 = at the time). All-day events count from 9:00 AM. */
   remind?: number
+  category?: ID
 }
 
 export interface Column {
@@ -45,6 +46,8 @@ export interface Task {
   dueTime?: string // HH:mm, used for reminders
   /** minutes before due date/time to notify (needs `due`) */
   remind?: number
+  /** completing it schedules the next one instead (needs `due`) */
+  repeat?: Repeat
   priority: 0 | 1 | 2 | 3
   labels: string[]
   checklist: ChecklistItem[]
@@ -217,6 +220,8 @@ export interface Habit {
   archived?: boolean
   /** HH:mm — nudge me on scheduled days if not yet done */
   remindAt?: string
+  category?: ID
+  notes?: string
 }
 
 export interface Reminder {
@@ -228,6 +233,7 @@ export interface Reminder {
   repeatUntil?: DateStr
   notes?: string
   done?: boolean
+  category?: ID
 }
 
 export type NotificationKind = 'event' | 'task' | 'reminder' | 'habit' | 'bill' | 'system'
@@ -276,6 +282,7 @@ export interface Note {
   body: string
   pinned?: boolean
   updatedAt: number
+  category?: ID
 }
 export type FieldType = 'text' | 'number' | 'date' | 'select' | 'multiselect' | 'checkbox' | 'url' | 'rating'
 export interface Field {
@@ -298,6 +305,14 @@ export interface Row {
   values: Record<ID, unknown>
   createdAt: number
 }
+
+// ---- Categories: your own groups (Morning, Afternoon, Work…) for filtering and grouping
+export interface Category {
+  id: ID
+  name: string
+  color: string
+}
+export type CategoryScope = 'habits' | 'reminders' | 'events' | 'notes'
 
 // ---- Settings
 export type ModuleId =
@@ -357,6 +372,12 @@ export interface Settings {
   waterGoal: number
   sleepGoal: number
   mealSlots: string[]
+  /** the areas goals can belong to */
+  goalAreas: string[]
+  /** the kinds of workout you log */
+  workoutKinds: string[]
+  /** your own groups for habits, reminders, events and notes */
+  categories: Record<CategoryScope, Category[]>
   expenseCats: string[]
   /** extra monthly income to plan with, on top of recurring income */
   planExtraIncome: number

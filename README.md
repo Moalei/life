@@ -30,7 +30,7 @@ single backup file.
     <td width="50%"><img src="docs/screenshots/money-plan.png" alt="Zero-based monthly budget plan"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/calendar.png" alt="Calendar"></td>
+    <td width="50%"><img src="docs/screenshots/habits-categories.png" alt="Habits grouped into Morning, Afternoon and Evening"></td>
     <td width="50%"><img src="docs/screenshots/today-dark.png" alt="Dark theme"></td>
   </tr>
 </table>
@@ -101,9 +101,9 @@ Everything is in *Settings → Your data*, and backups work across Windows, Mac,
 | --- | --- |
 | **Today** | Customizable dashboard: focus, schedule, tasks, habits, health check-in, meals, workout, money, goals, upcoming, quick capture |
 | **Calendar** | Month / week / agenda views, recurring + multi-day events, task deadlines, workouts and bills as optional layers |
-| **Reminders & notifications** | Standalone reminders (one-off or repeating), plus reminders on events, task due times, habits and upcoming bills. Toasts, sound, a notification center with snooze, and an unread badge in the tab title |
+| **Reminders & notifications** | Standalone reminders (one-off or repeating, filterable and groupable by your own categories), plus reminders on events, task due times, habits and upcoming bills. Toasts, sound, a notification center with snooze, and an unread badge in the tab title |
 | **Tasks & Boards** | Multiple kanban boards with drag & drop, checklists, labels, priorities, due dates; list view with filters |
-| **Habits** | Per-weekday schedules, 14-day grid, streaks, 30-day rates |
+| **Habits** | Per-weekday schedules, 14-day grid, streaks, 30-day rates, grouped into your own categories (Morning, Afternoon, Evening…) |
 | **Goals** | Milestone-driven progress, target dates, areas of life |
 | **Money** | A full financial centre: ledger with running balances + CSV export, accounts, **assets & investments** (gain/loss, value history), **loans** (payoff dates, record payments, avalanche vs snowball planner), **net worth** (trend + 1/5/10-year projection), **budget planning** (zero-based monthly plan, limits, 12-month cash forecast), savings goals, recurring bills/paychecks that auto-post |
 | **Meals** | Weekly planner, recipes, calorie tracking, auto-built grocery list, copy last week |
@@ -125,6 +125,8 @@ Life is designed like a paper planner rather than a dashboard template:
 - **Details:** a custom icon set and empty-state illustrations (emoji are reserved for things *you* pick), planner-divider tabs, pressed-paper buttons, inked checkboxes that draw their tick, a day timeline with a "now" marker, and sticky notes for your daily focus and quick capture.
 
 ## Make it yours
+
+**Categories** let you group and filter habits, reminders, calendar events and notes your own way (start with Morning / Afternoon / Evening, Personal / Work / Home, or make your own, each with a colour and order). Goal areas, workout types and meal slots are your own lists too. On a phone, **swipe right to open the menu and left to close it**.
 
 *Settings* lets you switch modules on/off, reorder and resize dashboard widgets, change theme and accent colour,
 currency, week start, units, calorie/water/sleep goals, meal slots, and finance categories (Money → Budget → Limits & categories).

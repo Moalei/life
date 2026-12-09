@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { uid, useStore } from '../store'
-import type { Task } from '../types'
+import type { Repeat, Task } from '../types'
 import { Check, Field, Modal, TagInput } from './ui'
 import { PRIORITY } from '../lib/hooks'
 import RemindSelect from './RemindSelect'
@@ -35,7 +35,7 @@ export default function TaskModal({ task, boardId, columnId, due, onClose }: { t
 
   const save = () => {
     if (!t.title.trim()) return
-    const next = { ...t, title: t.title.trim(), dueTime: t.due ? t.dueTime : undefined, remind: t.due ? t.remind : undefined }
+    const next = { ...t, title: t.title.trim(), dueTime: t.due ? t.dueTime : undefined, remind: t.due ? t.remind : undefined, repeat: t.due ? t.repeat : undefined }
     if (task) update('tasks', task.id, next)
     else add('tasks', next)
     onClose()
@@ -113,6 +113,17 @@ export default function TaskModal({ task, boardId, columnId, due, onClose }: { t
             </select>
           </Field>
         </div>
+        {t.due && (
+          <Field label="Repeats" hint="Checking it off schedules the next one.">
+            <select value={t.repeat ?? 'none'} onChange={(e) => set('repeat', e.target.value === 'none' ? undefined : (e.target.value as Repeat))}>
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekly">Every week</option>
+              <option value="monthly">Every month</option>
+              <option value="yearly">Every year</option>
+            </select>
+          </Field>
+        )}
         {t.due && (
           <div className="form-row">
             <Field label="Due time (optional)">

@@ -4,6 +4,8 @@ import { Empty, IconPicker, PageHeader, Segmented, cx } from '../components/ui'
 import { Markdown } from '../lib/markdown'
 import { fmtShort, toStr } from '../lib/date'
 import { Icon } from '../components/Icon'
+import { CategoryChips, CategorySelect, CategoryTag } from '../components/Categories'
+import { matchesCategory, useCategories, type CategoryFilter } from '../lib/categories'
 
 export default function NotesPage() {
   const notes = useStore((s) => s.notes)
@@ -14,14 +16,17 @@ export default function NotesPage() {
   const [q, setQ] = useState('')
   const [mode, setMode] = useState<'preview' | 'edit'>('preview')
   const [iconOpen, setIconOpen] = useState(false)
+  const cats = useCategories('notes')
+  const [filter, setFilter] = useState<CategoryFilter>('all')
 
   const list = [...notes]
+    .filter((n) => matchesCategory(filter, n.category, cats))
     .filter((n) => !q || (n.title + n.body).toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.updatedAt - a.updatedAt)
   const note = notes.find((n) => n.id === selId) ?? null
 
   const create = () => {
-    const id = add('notes', { title: 'Untitled', icon: '📝', body: '', updatedAt: Date.now() })
+    const id = add('notes', { title: 'Untitled', icon: '📝', body: '', updatedAt: Date.now(), category: cats.some((c) => c.id === filter) ? filter : undefined })
     setSelId(id)
     setMode('edit')
   }
@@ -44,13 +49,18 @@ export default function NotesPage() {
           <div style={{ padding: 10 }}>
             <input placeholder="Search notes…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
+          {notes.length > 0 && cats.length > 0 && (
+            <div style={{ padding: '0 10px' }}>
+              <CategoryChips scope="notes" value={filter} onChange={setFilter} items={notes} />
+            </div>
+          )}
           <div className="list" style={{ padding: '0 6px 8px' }}>
             {list.map((n) => (
               <button key={n.id} className={cx('note-row', n.id === selId && 'sel')} onClick={() => { setSelId(n.id); setMode('preview') }}>
                 <span>{n.icon}</span>
                 <span className="grow truncate" style={{ textAlign: 'left' }}>
                   {n.pinned && <Icon name="pin" size={12} />}{n.pinned && ' '}
-                  {n.title || 'Untitled'}
+                  {n.title || 'Untitled'} <CategoryTag scope="notes" id={n.category} />
                 </span>
                 <span className="tiny muted">{fmtShort(toStr(new Date(n.updatedAt)))}</span>
               </button>
@@ -86,6 +96,14 @@ export default function NotesPage() {
                   </button>
                 </div>
               </div>
+              {cats.length > 0 && (
+                <div className="row gap-s" style={{ marginBottom: 12 }}>
+                  <span className="small muted">Category</span>
+                  <div style={{ width: 180 }}>
+                    <CategorySelect scope="notes" value={note.category} onChange={(category) => patch({ category })} />
+                  </div>
+                </div>
+              )}
               {iconOpen && <div style={{ marginBottom: 12 }}><IconPicker value={note.icon} onChange={(icon) => patch({ icon })} /></div>}
               {mode === 'edit' ? (
                 <textarea
