@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Life — design tokens
+   Life design tokens
    A tactile paper-planner look: warm neutrals, ink-dark text, serif display type,
-   hard little "pressed" shadows and a different colour for each part of life.
+   hard little "pressed" shadows and a different color for each part of life.
    ========================================================================== */
 :root {
   --accent: #cb492c;
   --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
-  --mod: var(--accent); /* colour of the section currently on screen */
+  --mod: var(--accent); /* color of the section currently on screen */
 
   --bg: #f1eadc;
   --surface: #fbf8f0;
@@ -53,7 +53,7 @@
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 24px -12px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
-/* Paper colours — the tint of the neutrals (Settings → Appearance) */
+/* Paper colors: the tint of the neutrals (Settings → Appearance) */
 :root[data-paper='sage'] { --bg: #e5ebda; --surface: #f6f8ef; --surface-2: #dde5cf; --border: #cbd5b9; --border-strong: #b3c19d; --text: #1f261a; --muted: #5a684e; }
 :root[data-paper='sage'][data-theme='dark'] { --bg: #12160f; --surface: #1a2016; --surface-2: #242c1f; --border: #303a29; --border-strong: #425039; --text: #e8eede; --muted: #9aa88a; }
 :root[data-paper='blush'] { --bg: #f2e3df; --surface: #fcf6f3; --surface-2: #ecd9d3; --border: #dfc7c0; --border-strong: #cdada4; --text: #2c1f1d; --muted: #74605b; }
@@ -124,8 +124,10 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 .grow { flex: 1; min-width: 0; }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .stack-s { display: flex; flex-direction: column; gap: 4px; }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+/* a long word or web address you typed breaks where it must rather than pushing the page sideways */
+.card, .modal, .list-item, .sticky { overflow-wrap: break-word; }
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb { margin-bottom: 18px; }
 .mt { margin-top: 18px; }
@@ -172,7 +174,7 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 .icon-btn:hover { background: var(--surface-2); color: var(--text); }
 .icon-btn:disabled { opacity: 0.35; cursor: default; }
 
-/* ---------- Icon tile: the coloured "label" for every section */
+/* ---------- Icon tile: the colored "label" for every section */
 .icon-tile { --size: 28px; width: var(--size); height: var(--size); border-radius: 9px; display: inline-grid; place-items: center; flex: none; color: var(--mod); background: color-mix(in srgb, var(--mod) 15%, transparent); }
 .icon-tile.round { border-radius: 50%; }
 
@@ -185,6 +187,11 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 .search-btn:hover { background: var(--surface-2); color: var(--text); }
 .search-btn span:first-child { display: inline-flex; gap: 8px; align-items: center; }
 .kbd { font-size: 0.7rem; border: 1px solid var(--border-strong); border-radius: 5px; padding: 1px 5px; background: var(--surface); box-shadow: 0 1px 0 var(--border-strong); font-family: var(--font-body); }
+.shortcut-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; }
+.shortcut-head { margin: 0 0 4px; font-family: var(--font-body); font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.shortcut-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.shortcut-row:last-child { border-bottom: 0; }
+@media (max-width: 640px) { .shortcut-cols { grid-template-columns: minmax(0, 1fr); } }
 .nav-section { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); padding: 16px 10px 5px; display: flex; justify-content: space-between; align-items: center; font-weight: 650; }
 .nav-link { --c: var(--accent); display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 550; font-size: 0.93rem; position: relative; }
 .nav-link .nav-ico { color: var(--c); display: inline-grid; place-items: center; width: 22px; flex: none; }
@@ -223,8 +230,10 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 .form { display: flex; flex-direction: column; gap: 14px; }
 .form-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 .quickadd { display: flex; gap: 8px; }
-.segmented { display: inline-flex; background: var(--surface-2); border-radius: 11px; padding: 3px; gap: 2px; border: 1px solid var(--border); }
-.segmented button { border: none; background: transparent; padding: 5px 13px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+.quick-hint { margin: 5px 4px 0; font-size: 0.78rem; color: var(--mod); font-weight: 600; }
+.segmented { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--surface-2); border-radius: 11px; padding: 3px; gap: 2px; border: 1px solid var(--border); }
+.segmented::-webkit-scrollbar { display: none; }
+.segmented button { white-space: nowrap; flex: none; border: none; background: transparent; padding: 5px 13px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
 .segmented button:hover { color: var(--text); }
 .segmented button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 0 var(--border-strong), 0 1px 4px rgba(0, 0, 0, 0.08); }
 
@@ -266,6 +275,7 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
 .overlay { position: fixed; inset: var(--tb) 0 0 0; background: rgba(28, 20, 8, 0.45); display: grid; place-items: center; z-index: 50; padding: 20px; backdrop-filter: blur(3px); animation: fade-in 0.15s ease-out; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .modal { background: var(--surface); border-radius: 18px; width: min(480px, 100%); max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 70px rgba(20, 12, 0, 0.4); border: 1px solid var(--border-strong); animation: modal-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.modal:focus, .modal:focus-visible { outline: none; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
 .modal-wide { width: min(760px, 100%); }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 6px; }
@@ -400,9 +410,19 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 @media print {
-  .sidebar, .mobile-bar, .btn, .icon-btn, body::before { display: none !important; }
+  /* a printed grocery list, week or plan: plain ink on white, every page of it, none of the app around it */
+  :root, :root[data-theme='dark'], :root[data-paper] {
+    --bg: #fff; --surface: #fff; --surface-2: #f2f2f2; --border: #d6d6d6; --border-strong: #bdbdbd;
+    --text: #111; --muted: #555; --shadow: none; color-scheme: light;
+  }
+  .sidebar, .mobile-bar, .titlebar, .snack-host, .nav-scrim, .btn, .icon-btn, .search-btn, body::before { display: none !important; }
+  html, body, #root, .app { height: auto !important; overflow: visible !important; }
   .app { display: block; }
-  .main { overflow: visible; }
+  .main { overflow: visible; padding: 0; }
+  .page { max-width: none; animation: none; }
+  .page-head h1 .icon-tile { box-shadow: none; transform: none; }
+  .card, .cal-cell, tr { break-inside: avoid; box-shadow: none !important; }
+  a { color: inherit; text-decoration: none; }
 }
 
 /* ---------- Categories */

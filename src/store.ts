@@ -1,11 +1,13 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AppNotification, Category, CategoryScope, Data, DateStr, DayLog, ID, ListKey, Lists, Settings, Transaction } from './types'
+import type { AppNotification, CalEvent, Category, CategoryScope, Data, DateStr, DayLog, ID, ListKey, Lists, Settings, Transaction, WeekReview } from './types'
 import { addDays, addMonths, todayStr } from './lib/date'
 import { makeDemo } from './demo'
 import { STORAGE_KEY, createStorage, serialize } from './lib/persist'
 import { isDesktop } from './lib/platform'
 import { recordChange, recordRemoval } from './lib/undo'
+import { regionDefaults } from './lib/locale'
+import { convertFitness } from './lib/units'
 
 export const uid = (): ID =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -16,7 +18,7 @@ export const ACCENTS = ['#cb492c', '#b85821', '#9f6913', '#428145', '#27817a', '
 const OLD_DEFAULT_ACCENTS = ['#6d5efc', '#d94f30'] // earlier defaults
 
 const cat = (scope: string, name: string, color: string): Category => ({ id: `${scope}-${name.toLowerCase()}`, name, color })
-/** Starter groups. All of them can be renamed, recoloured, reordered or deleted in Settings. */
+/** Starter groups. All of them can be renamed, recolored, reordered or deleted in Settings. */
 export const defaultCategories = (): Record<CategoryScope, Category[]> => {
   const dayParts = (scope: string) => [cat(scope, 'Morning', '#d98a1f'), cat(scope, 'Afternoon', '#3f7cac'), cat(scope, 'Evening', '#8c5ba6')]
   const life = (scope: string) => [cat(scope, 'Personal', '#cb492c'), cat(scope, 'Work', '#3f7cac'), cat(scope, 'Home', '#4b8f4e')]
@@ -28,8 +30,7 @@ export const defaultSettings = (): Settings => ({
   theme: 'system',
   accent: ACCENTS[0],
   paper: 'cream',
-  currency: 'USD',
-  weekStart: 0,
+  ...regionDefaults(),
   modules: {
     calendar: true,
     tasks: true,
@@ -41,6 +42,7 @@ export const defaultSettings = (): Settings => ({
     goals: true,
     journal: true,
     reminders: true,
+    review: true,
   },
   widgets: [
     { id: 'focus', visible: true },
@@ -66,7 +68,6 @@ export const defaultSettings = (): Settings => ({
   planExtraIncome: 0,
   expenseCats: ['Housing', 'Groceries', 'Dining out', 'Transport', 'Utilities', 'Health', 'Fun', 'Shopping', 'Subscriptions', 'Travel', 'Other'],
   incomeCats: ['Salary', 'Freelance', 'Gifts', 'Interest', 'Other'],
-  weightUnit: 'kg',
   notify: { enabled: true, toasts: true, sound: true, billDays: 1, defaultEventRemind: 15 },
   onboarded: false,
 })
@@ -110,6 +111,7 @@ export const defaultData = (): Data => ({
   habitLogs: {},
   routineSchedule: {},
   days: {},
+  reviews: {},
 })
 
 type Item<K extends ListKey> = Lists[K][number]
@@ -119,8 +121,15 @@ interface Actions {
   update: <K extends ListKey>(k: K, id: ID, patch: Partial<Item<K>>) => void
   remove: (k: ListKey, id: ID) => void
   patchSettings: (p: Partial<Settings>) => void
+  /** change weight / distance units and convert what is already saved */
+  setUnits: (p: Partial<Pick<Settings, 'weightUnit' | 'distanceUnit'>>) => void
   toggleHabit: (habitId: ID, date: DateStr) => void
   setDay: (date: DateStr, patch: Partial<DayLog>) => void
+  setReview: (week: DateStr, patch: Partial<WeekReview>) => void
+  /** add events read from a calendar file; ones that came from the same file before are left alone. Returns how many were added. */
+  addEvents: (events: CalEvent[], label?: (added: number) => string) => number
+  /** add many transactions at once (a bank file), as one step that can be undone */
+  addTransactions: (rows: Omit<Transaction, 'id'>[], opts?: { label?: string; newCategories?: { expense: string[]; income: string[] } }) => number
   setRoutineDay: (weekday: number, routineId?: ID) => void
   processRecurring: () => number
   exportJSON: () => string
@@ -138,8 +147,11 @@ const LIST_KEYS = DATA_KEYS.filter((k) => Array.isArray(defaultData()[k])) as Li
 const pick = (s: Data, keys: string[]) => Object.fromEntries(keys.map((k) => [k, (s as unknown as Record<string, unknown>)[k]]))
 const snapshot = (s: Data) => pick(s, DATA_KEYS)
 
-const nextRecurring = (d: DateStr, f: 'weekly' | 'biweekly' | 'monthly' | 'yearly') =>
-  f === 'weekly' ? addDays(d, 7) : f === 'biweekly' ? addDays(d, 14) : f === 'monthly' ? addMonths(d, 1) : addMonths(d, 12)
+export const nextRecurring = (d: DateStr, f: 'weekly' | 'biweekly' | 'monthly' | 'yearly', anchorDay?: number) =>
+  f === 'weekly' ? addDays(d, 7) : f === 'biweekly' ? addDays(d, 14) : f === 'monthly' ? addMonths(d, 1, anchorDay) : addMonths(d, 12, anchorDay)
+
+/** Remember when a task was finished, and forget it when it is reopened */
+const doneStamp = (before: { done?: boolean }, patch: { done?: boolean }) => (patch.done === undefined || !!patch.done === !!before.done ? {} : { doneAt: patch.done ? Date.now() : undefined })
 
 /** Fill missing keys so older/imported data never crashes the UI */
 export const normalize = (raw: Partial<Data>): Data => {
@@ -154,6 +166,8 @@ export const normalize = (raw: Partial<Data>): Data => {
   s.modules = { ...base.settings.modules, ...(raw.settings?.modules ?? {}) }
   if (OLD_DEFAULT_ACCENTS.includes(s.accent)) s.accent = base.settings.accent // retire the original violet default
   s.notify = { ...base.settings.notify, ...(raw.settings?.notify ?? {}) }
+  // before distance units existed, every distance was saved in km
+  if (raw.settings && raw.settings.distanceUnit === undefined) s.distanceUnit = 'km'
   s.categories = { ...base.settings.categories, ...(raw.settings?.categories ?? {}) }
   // make sure any new widgets show up for existing users
   const have = new Set(s.widgets.map((w) => w.id))
@@ -169,7 +183,8 @@ export const useStore = create<Store>()(
 
       add: (k, item) => {
         const id = (item as { id?: ID }).id ?? uid()
-        set((s) => ({ [k]: [...(s[k] as unknown[]), { ...item, id }] }) as Partial<Store>)
+        const done = k === 'tasks' && (item as { done?: boolean; doneAt?: number }).done && !(item as { doneAt?: number }).doneAt ? { doneAt: Date.now() } : {}
+        set((s) => ({ [k]: [...(s[k] as unknown[]), { ...item, ...done, id }] }) as Partial<Store>)
         return id
       },
 
@@ -177,7 +192,7 @@ export const useStore = create<Store>()(
         set(
           (s) =>
             ({
-              [k]: (s[k] as { id: ID }[]).map((it) => (it.id === id ? { ...it, ...patch } : it)),
+              [k]: (s[k] as { id: ID; done?: boolean }[]).map((it) => (it.id === id ? { ...it, ...patch, ...(k === 'tasks' ? doneStamp(it, patch as { done?: boolean }) : {}) } : it)),
             }) as Partial<Store>,
         ),
 
@@ -201,6 +216,15 @@ export const useStore = create<Store>()(
 
       patchSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
 
+      setUnits: (p) => {
+        const cur = get()
+        const to = { weightUnit: p.weightUnit ?? cur.settings.weightUnit, distanceUnit: p.distanceUnit ?? cur.settings.distanceUnit }
+        if (to.weightUnit === cur.settings.weightUnit && to.distanceUnit === cur.settings.distanceUnit) return
+        recordChange('Units changed', pick(cur, ['settings', 'metrics', 'workouts']))
+        const { metrics, workouts } = convertFitness({ metrics: cur.metrics, workouts: cur.workouts }, cur.settings, to)
+        set({ metrics, workouts, settings: { ...cur.settings, ...to } })
+      },
+
       toggleHabit: (habitId, date) =>
         set((s) => {
           const cur = s.habitLogs[habitId] ?? []
@@ -209,6 +233,31 @@ export const useStore = create<Store>()(
         }),
 
       setDay: (date, patch) => set((s) => ({ days: { ...s.days, [date]: { ...s.days[date], ...patch } } })),
+
+      setReview: (week, patch) => set((s) => ({ reviews: { ...s.reviews, [week]: { ...s.reviews[week], ...patch } } })),
+
+      addEvents: (events, label) => {
+        const cur = get()
+        const have = new Set(cur.events.map((e) => e.id))
+        const fresh = events.filter((e) => !have.has(e.id))
+        if (!fresh.length) return 0
+        recordChange(label?.(fresh.length) ?? (fresh.length === 1 ? 'Event imported' : `${fresh.length} events imported`), pick(cur, ['events']))
+        set({ events: [...cur.events, ...fresh] })
+        return fresh.length
+      },
+
+      addTransactions: (rows, opts) => {
+        if (!rows.length) return 0
+        const cur = get()
+        const more = opts?.newCategories && opts.newCategories.expense.length + opts.newCategories.income.length > 0 ? opts.newCategories : undefined
+        // categories that came with the file are part of the same step, so undoing it takes them back too
+        recordChange(opts?.label ?? `${rows.length} ${rows.length === 1 ? 'transaction' : 'transactions'} imported`, pick(cur, more ? ['transactions', 'settings'] : ['transactions']))
+        set({
+          transactions: [...cur.transactions, ...rows.map((r) => ({ ...r, id: uid() }))],
+          ...(more ? { settings: { ...cur.settings, expenseCats: [...cur.settings.expenseCats, ...more.expense], incomeCats: [...cur.settings.incomeCats, ...more.income] } } : {}),
+        })
+        return rows.length
+      },
 
       setRoutineDay: (weekday, routineId) => set((s) => ({ routineSchedule: { ...s.routineSchedule, [weekday]: routineId } })),
 
@@ -229,7 +278,7 @@ export const useStore = create<Store>()(
               payee: r.title,
               notes: 'Recurring',
             })
-            next = nextRecurring(next, r.frequency)
+            next = nextRecurring(next, r.frequency, r.anchorDay)
           }
           return next === r.nextDate ? r : { ...r, nextDate: next }
         })
@@ -278,7 +327,7 @@ export const useStore = create<Store>()(
 /** Convenience: the current settings */
 export const useSettings = () => useStore((s) => s.settings)
 
-// Web: keep several open tabs of Life in sync — when another tab saves, pick up its data.
+// Web: keep several open tabs of Life in sync: when another tab saves, pick up its data.
 if (typeof window !== 'undefined' && !isDesktop) {
   window.addEventListener('storage', (e) => {
     if (e.key === STORAGE_KEY && e.newValue) void useStore.persist.rehydrate()
@@ -323,6 +372,7 @@ export function parseBackup(json: string): BackupInfo {
       c('recipe', 'recipes', data.recipes.length),
       c('workout', 'workouts', data.workouts.length),
       c('journal day', 'journal days', Object.values(data.days).filter((d) => d.journal || d.mood).length),
+      c('weekly review', 'weekly reviews', Object.keys(data.reviews).length),
       c('collection', 'collections', data.collections.length),
     ].filter((x) => x.n > 0),
   }
@@ -332,7 +382,9 @@ export function parseBackup(json: string): BackupInfo {
  * Combine another device's data into this one: everything from both is kept. Items that exist on
  * both (same id) keep this device's version; boards and collections gain any missing columns/fields.
  */
-export function mergeData(cur: Data, inc: Data): Data {
+export function mergeData(cur: Data, incoming: Data): Data {
+  // a backup made with other units is converted to the ones in use here
+  const inc: Data = { ...incoming, ...convertFitness(incoming, incoming.settings, cur.settings) }
   const out = { ...cur } as unknown as Record<string, unknown>
   for (const k of LIST_KEYS) {
     const mine = cur[k] as { id: ID; key?: string }[]
@@ -356,10 +408,32 @@ export function mergeData(cur: Data, inc: Data): Data {
   for (const [d, log] of Object.entries(cur.days)) days[d] = { ...days[d], ...defined(log) }
   out.days = days
   out.routineSchedule = { ...inc.routineSchedule, ...defined(cur.routineSchedule) }
+  const reviews = { ...inc.reviews }
+  for (const [w, r] of Object.entries(cur.reviews)) reviews[w] = { ...reviews[w], ...defined(r) }
+  out.reviews = reviews
+  // Whatever the incoming items point at (a category, goal area, workout type or meal slot) has to exist here too
+  const fresh = <T extends { id: ID }>(mine: T[], theirs: T[]) => theirs.filter((x) => !mine.some((y) => y.id === x.id))
+  const missing = (have: string[], used: (string | undefined)[]) => {
+    const extra = [...new Set(used.filter((u): u is string => !!u && !have.includes(u)))]
+    return extra.length ? [...have, ...extra] : have
+  }
+  const categories = { ...cur.settings.categories }
+  const scoped = { habits: inc.habits, reminders: inc.reminders, events: inc.events, notes: inc.notes }
+  const mine = { habits: cur.habits, reminders: cur.reminders, events: cur.events, notes: cur.notes }
+  for (const scope of Object.keys(scoped) as CategoryScope[]) {
+    const have = new Set(categories[scope].map((c) => c.id))
+    const wanted = new Set(fresh<{ id: ID; category?: ID }>(mine[scope], scoped[scope]).map((x) => x.category).filter((c): c is ID => !!c && !have.has(c)))
+    const extra = (inc.settings.categories[scope] ?? []).filter((c) => wanted.has(c.id))
+    if (extra.length) categories[scope] = [...categories[scope], ...extra]
+  }
   out.settings = {
     ...cur.settings,
     expenseCats: [...new Set([...cur.settings.expenseCats, ...inc.settings.expenseCats])],
     incomeCats: [...new Set([...cur.settings.incomeCats, ...inc.settings.incomeCats])],
+    categories,
+    goalAreas: missing(cur.settings.goalAreas, fresh(cur.goals, inc.goals).map((g) => g.area)),
+    workoutKinds: missing(cur.settings.workoutKinds, fresh(cur.workouts, inc.workouts).map((w) => w.kind)),
+    mealSlots: missing(cur.settings.mealSlots, fresh(cur.mealPlan, inc.mealPlan).map((m) => m.slot)),
   }
   return out as unknown as Data
 }

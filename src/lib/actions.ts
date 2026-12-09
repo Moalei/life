@@ -2,8 +2,8 @@ import { useStore } from '../store'
 import type { ID, Repeat } from '../types'
 import { addDays, addMonths, todayStr } from './date'
 
-const nextDue = (due: string, repeat: Repeat) => {
-  const step = (d: string) => (repeat === 'daily' ? addDays(d, 1) : repeat === 'weekly' ? addDays(d, 7) : repeat === 'monthly' ? addMonths(d, 1) : addMonths(d, 12))
+export const nextDue = (due: string, repeat: Repeat, anchorDay?: number) => {
+  const step = (d: string) => (repeat === 'daily' ? addDays(d, 1) : repeat === 'weekly' ? addDays(d, 7) : repeat === 'monthly' ? addMonths(d, 1, anchorDay) : addMonths(d, 12, anchorDay))
   let n = step(due)
   while (n <= todayStr()) n = step(n) // never schedule the next one in the past
   return n
@@ -19,7 +19,7 @@ export function toggleTask(id: ID) {
   const board = boards.find((b) => b.id === t.boardId)
   // a repeating task isn't finished, it just moves on to its next date
   if (!t.done && t.due && t.repeat && t.repeat !== 'none') {
-    update('tasks', id, { due: nextDue(t.due, t.repeat), checklist: t.checklist.map((c) => ({ ...c, done: false })) })
+    update('tasks', id, { due: nextDue(t.due, t.repeat, t.anchorDay), checklist: t.checklist.map((c) => ({ ...c, done: false })) })
     return
   }
   const done = !t.done

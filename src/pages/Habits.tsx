@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useStore } from '../store'
 import type { Habit } from '../types'
 import { Card, Check, Empty, Field, IconPicker, Modal, PageHeader, Progress, Swatches, cx } from '../components/ui'
-import { DAY_NAMES, addDays, fmtShort, weekday } from '../lib/date'
-import { COLORS, habitDue, habitStreak, useToday } from '../lib/hooks'
+import { DAY_LETTERS, DAY_NAMES, addDays, fmtShort, weekOrder, weekday } from '../lib/date'
+import { COLORS, habitDue, habitStreak, useCheckHabit, useToday } from '../lib/hooks'
 import { Icon } from '../components/Icon'
 import { ask } from '../lib/dialog'
 import { CategoryChips, CategorySelect } from '../components/Categories'
@@ -11,7 +11,8 @@ import { groupByCategory, matchesCategory, useCategories, type CategoryFilter } 
 
 export default function HabitsPage() {
   const { habits, habitLogs } = useStore()
-  const toggle = useStore((s) => s.toggleHabit)
+  const weekStart = useStore((s) => s.settings.weekStart)
+  const check = useCheckHabit()
   const add = useStore((s) => s.add)
   const update = useStore((s) => s.update)
   const remove = useStore((s) => s.remove)
@@ -48,7 +49,7 @@ export default function HabitsPage() {
       <PageHeader
         title="Habits"
         icon="repeat"
-        subtitle={dueToday.length ? `${doneToday} of ${dueToday.length} done today` : 'Build routines that stick.'}
+        subtitle={dueToday.length ? `${doneToday} of ${dueToday.length} done today` : allActive.length ? 'Nothing due today.' : 'Track the things you repeat.'}
         actions={
           <button
             className="btn btn-primary"
@@ -77,7 +78,7 @@ export default function HabitsPage() {
                   <th>30d</th>
                   {days.map((d) => (
                     <th key={d} className={cx('center', d === today && 'today-col')} title={fmtShort(d)}>
-                      <div>{DAY_NAMES[weekday(d)][0]}</div>
+                      <div>{DAY_LETTERS[weekday(d)]}</div>
                       <div className="tiny">{d.slice(8)}</div>
                     </th>
                   ))}
@@ -111,7 +112,7 @@ export default function HabitsPage() {
                       const done = habitLogs[h.id]?.includes(d) ?? false
                       return (
                         <td key={d} className={cx('center', d === today && 'today-col')}>
-                          {due || done ? <Check checked={done} color={h.color} onChange={() => toggle(h.id, d)} label={`${h.name} on ${d}`} /> : <span className="muted">·</span>}
+                          {due || done ? <Check checked={done} color={h.color} onChange={() => check(h, d)} label={`${h.name} on ${d}`} /> : <span className="muted">·</span>}
                         </td>
                       )
                     })}
@@ -187,14 +188,15 @@ export default function HabitsPage() {
             </Field>
             <Field label="Days">
               <div className="row gap-s wrap">
-                {DAY_NAMES.map((n, i) => (
+                {weekOrder(weekStart).map((i) => (
                   <button
-                    key={n}
+                    key={i}
                     type="button"
                     className={cx('btn btn-sm', draft.days.includes(i) && 'btn-primary')}
+                    aria-pressed={draft.days.includes(i)}
                     onClick={() => setDraft({ ...draft, days: draft.days.includes(i) ? draft.days.filter((x) => x !== i) : [...draft.days, i] })}
                   >
-                    {n}
+                    {DAY_NAMES[i]}
                   </button>
                 ))}
               </div>

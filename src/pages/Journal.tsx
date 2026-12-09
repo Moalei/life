@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import type { DayLog } from '../types'
+import type { DateStr, DayLog } from '../types'
 import { Card, PageHeader, Progress, cx } from '../components/ui'
 import { BarChart, LineChart } from '../components/charts'
-import { addDays, fmtLong, fmtShort, todayStr } from '../lib/date'
+import { addDays, addMonths, fmtLong, fmtShort, todayStr } from '../lib/date'
 import { EnergyBars, Icon, MoodFace } from '../components/Icon'
 
 export function Rating({ value, onChange, kind }: { value?: number; onChange: (n: number | undefined) => void; kind: 'mood' | 'energy' }) {
@@ -46,6 +46,37 @@ export function WaterTracker({ date }: { date: string }) {
   )
 }
 
+/** What you wrote on this day a week, a month or a year ago (or more), when there is something */
+function LookingBack({ date, onOpen }: { date: DateStr; onOpen: (d: DateStr) => void }) {
+  const days = useStore((s) => s.days)
+  const found: { d: DateStr; when: string; text: string }[] = []
+  const look = (d: DateStr, when: string) => {
+    const l = days[d]
+    const text = l?.journal?.trim() || l?.gratitude?.trim() || l?.focus?.trim()
+    if (text) found.push({ d, when, text })
+  }
+  look(addDays(date, -7), 'A week ago')
+  look(addMonths(date, -1), 'A month ago')
+  for (let y = 1; y <= 10; y++) look(addMonths(date, -12 * y), y === 1 ? 'A year ago' : `${y} years ago`)
+  if (!found.length) return null
+  return (
+    <Card title="Looking back">
+      <div className="list">
+        {found.slice(0, 3).map(({ d, when, text }) => (
+          <div key={d} className="list-item clickable" style={{ alignItems: 'flex-start' }} onClick={() => onOpen(d)}>
+            <div className="grow" style={{ minWidth: 0 }}>
+              <div className="small strong">
+                {when} <span className="muted">· {fmtShort(d)}</span>
+              </div>
+              <div className="muted small clamp-2">{text}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
 export default function JournalPage() {
   const days = useStore((s) => s.days)
   const setDay = useStore((s) => s.setDay)
@@ -63,19 +94,19 @@ export default function JournalPage() {
 
   return (
     <div>
-      <PageHeader title="Journal" icon="journal" subtitle="Mood, sleep, water and a few honest lines." />
+      <PageHeader title="Journal" icon="journal" subtitle="Mood, sleep, water and a few lines about the day." />
       <div className="journal-grid">
         <Card
           title={fmtLong(date)}
           actions={
             <div className="row gap-s">
-              <button className="btn btn-sm" onClick={() => setDate(addDays(date, -1))}>
+              <button className="btn btn-sm" onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">
                 ‹
               </button>
               <button className="btn btn-sm" onClick={() => setDate(today)} disabled={date === today}>
                 Today
               </button>
-              <button className="btn btn-sm" onClick={() => setDate(addDays(date, 1))}>
+              <button className="btn btn-sm" onClick={() => setDate(addDays(date, 1))} aria-label="Next day">
                 ›
               </button>
             </div>
@@ -114,6 +145,7 @@ export default function JournalPage() {
           </div>
         </Card>
         <div className="stack">
+          <LookingBack date={date} onOpen={setDate} />
           <Card title="Mood, last 14 days">
             <LineChart points={moodPts} format={(n) => `${n} / 5`} />
           </Card>

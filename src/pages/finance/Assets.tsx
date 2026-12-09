@@ -182,7 +182,7 @@ export default function Assets() {
                     <div className="muted small" style={{ marginTop: 4 }}>
                       {a.monthlyAdd > 0 && `+${money(a.monthlyAdd)}/mo · `}
                       {a.growth ? `${a.growth}% growth assumed · ` : ''}
-                      updated {a.history.length ? fmtShort(a.history[a.history.length - 1].date) : '—'}
+                      updated {a.history.length ? fmtShort(a.history[a.history.length - 1].date) : 'not yet'}
                     </div>
                   </div>
                 </div>

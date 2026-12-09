@@ -94,7 +94,7 @@ function MealModal({ entry, date, slot, onClose }: { entry?: MealEntry; date?: D
         {recipes.length > 0 && (
           <Field label="From a recipe">
             <select value={m.recipeId ?? ''} onChange={(e) => pick(e.target.value)}>
-              <option value="">— Custom meal —</option>
+              <option value="">Custom meal</option>
               {recipes.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}

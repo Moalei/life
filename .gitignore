@@ -6,3 +6,20 @@ release
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+
+# signing keys and local secrets: these never belong in the repository
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*keystore*.properties
+local.properties
+.env
+.env.*
+
+# personal editor/assistant settings
+.claude/
+CLAUDE.local.md
+.idea/
+.vscode/

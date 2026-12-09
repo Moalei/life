@@ -6,6 +6,7 @@ import { CategoryChips, CategorySelect, CategoryTag } from '../components/Catego
 import { groupByCategory, matchesCategory, useCategories, type CategoryFilter } from '../lib/categories'
 import { addDays, fmtLong, fmtTime, relativeDay, todayStr } from '../lib/date'
 import { atTime, nextOccurrence } from '../lib/reminders'
+import { describeQuick, parseQuick, quickDay } from '../lib/quick'
 import { Icon } from '../components/Icon'
 
 const nextHour = () => {
@@ -111,6 +112,8 @@ export default function RemindersPage() {
   const [title, setTitle] = useState('')
   const [date, setDate] = useState(todayStr())
   const [time, setTime] = useState(nextHour())
+  const weekStart = useStore((s) => s.settings.weekStart)
+  const understood = useMemo(() => parseQuick(title, new Date(), weekStart), [title, weekStart])
 
   const now = Date.now()
   const groups = useMemo(() => {
@@ -167,11 +170,12 @@ export default function RemindersPage() {
           onSubmit={(e) => {
             e.preventDefault()
             if (!title.trim()) return
-            add('reminders', { title: title.trim(), date, time, repeat: 'none', category: newCat })
+            // a date or time in the sentence wins over the pickers: "call mom tomorrow 5pm"
+            add('reminders', { title: understood.title, date: understood.date ?? date, time: understood.time ?? time, repeat: 'none', category: newCat })
             setTitle('')
           }}
         >
-          <input className="grow" style={{ minWidth: 200 }} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Remind me to…" aria-label="Reminder text" />
+          <input className="grow" style={{ minWidth: 200 }} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Remind me to… (try “call mom tomorrow 5pm”)" aria-label="Reminder text" />
           <input type="date" style={{ width: 150 }} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" />
           <input type="time" style={{ width: 138 }} value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" required />
           {cats.length > 0 && (
@@ -186,6 +190,11 @@ export default function RemindersPage() {
           )}
           <button className="btn btn-primary">Add</button>
         </form>
+        {(understood.date || understood.time) && (
+          <div className="quick-hint" style={{ marginLeft: 0 }}>
+            Reminds you {describeQuick({ ...understood, labels: [], priority: undefined, time: understood.time ?? time, date: understood.date ?? date }, quickDay, fmtTime)}
+          </div>
+        )}
         <div className="row gap-s wrap" style={{ marginTop: 10 }}>
           <span className="tiny muted">Quick:</span>
           {[
@@ -210,7 +219,7 @@ export default function RemindersPage() {
 
       {allReminders.length === 0 && (
         <Card>
-          <Empty art="bell" title="Nothing to remember yet" text="Add one above — or set reminders on events, tasks and habits." />
+          <Empty art="bell" title="Nothing to remember yet" text="Add one above, or set reminders on events, tasks and habits." />
         </Card>
       )}
 

@@ -1,4 +1,4 @@
-import { useStore } from '../../store'
+import { nextRecurring, useStore } from '../../store'
 import type { Recurring } from '../../types'
 import { Card, Empty, Progress, cx } from '../../components/ui'
 import { BarChart, LineChart } from '../../components/charts'
@@ -46,7 +46,7 @@ export function MonthPlan() {
         <Card>
           <div className="stat">
             <span className="stat-label">Savings rate</span>
-            <span className={cx('stat-value', plan.savingsRate < 0 && 'neg')}>{plan.incomeTotal > 0 ? `${Math.round(plan.savingsRate)}%` : '—'}</span>
+            <span className={cx('stat-value', plan.savingsRate < 0 && 'neg')}>{plan.incomeTotal > 0 ? `${Math.round(plan.savingsRate)}%` : '-'}</span>
             <span className="muted small">of income not spent</span>
           </div>
         </Card>
@@ -116,7 +116,7 @@ export function MonthPlan() {
   )
 }
 
-const step = (r: Recurring, from: string) => (r.frequency === 'weekly' ? addDays(from, 7) : r.frequency === 'biweekly' ? addDays(from, 14) : r.frequency === 'monthly' ? addMonths(from, 1) : addMonths(from, 12))
+const step = (r: Recurring, from: string) => nextRecurring(from, r.frequency, r.anchorDay)
 
 /** Next weeks of bills and paydays plus where the cash is heading. */
 export function Forecast() {

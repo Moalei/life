@@ -282,7 +282,7 @@ export function TagInput({ value, onChange, placeholder }: { value: string[]; on
 }
 
 /** Inline text input that commits on Enter, used for quick-add rows */
-export function QuickAdd({ placeholder, onAdd, button = 'Add' }: { placeholder: string; onAdd: (text: string) => void; button?: string }) {
+export function QuickAdd({ placeholder, onAdd, button = 'Add', preview }: { placeholder: string; onAdd: (text: string) => void; button?: string; /** a line shown under the box while typing, e.g. what a date in the text was understood as */ preview?: (text: string) => string }) {
   const [v, setV] = useState('')
   const ref = useRef<HTMLInputElement>(null)
   const submit = () => {
@@ -292,19 +292,23 @@ export function QuickAdd({ placeholder, onAdd, button = 'Add' }: { placeholder: 
     setV('')
     ref.current?.focus()
   }
+  const hint = preview && v.trim() ? preview(v) : ''
   return (
-    <form
-      className="quickadd"
-      onSubmit={(e) => {
-        e.preventDefault()
-        submit()
-      }}
-    >
-      <input ref={ref} value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />
-      <button className="btn" type="submit">
-        {button}
-      </button>
-    </form>
+    <div className="quickadd-wrap">
+      <form
+        className="quickadd"
+        onSubmit={(e) => {
+          e.preventDefault()
+          submit()
+        }}
+      >
+        <input ref={ref} value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />
+        <button className="btn" type="submit">
+          {button}
+        </button>
+      </form>
+      {hint && <div className="quick-hint">{hint}</div>}
+    </div>
   )
 }
 

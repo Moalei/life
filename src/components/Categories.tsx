@@ -7,7 +7,7 @@ import { QuickAdd, Segmented, cx } from './ui'
 import { Icon } from './Icon'
 import { ask } from '../lib/dialog'
 
-/** A small coloured label for an item's category (nothing when it has none) */
+/** A small colored label for an item's category (nothing when it has none) */
 export function CategoryTag({ scope, id }: { scope: CategoryScope; id?: ID }) {
   const cats = useCategories(scope)
   const c = id ? cats.find((x) => x.id === id) : undefined
@@ -68,7 +68,7 @@ export function CategoryChips({
 
 const LIST_FOR_SCOPE = { habits: 'habits', reminders: 'reminders', events: 'events', notes: 'notes' } as const
 
-/** Settings editor: rename, recolour, reorder, add and delete categories for each part of the app */
+/** Settings editor: rename, recolor, reorder, add and delete categories for each part of the app */
 export function CategoriesEditor() {
   const [scope, setScope] = useState<CategoryScope>('habits')
   const all = useStore((s) => s.settings.categories)
@@ -106,7 +106,7 @@ export function CategoriesEditor() {
       <div className="list">
         {cats.map((c, i) => (
           <div key={c.id} className="list-item cat-row">
-            <input type="color" className="cat-color" value={c.color} onChange={(e) => edit(c.id, { color: e.target.value })} aria-label={`Colour for ${c.name}`} />
+            <input type="color" className="cat-color" value={c.color} onChange={(e) => edit(c.id, { color: e.target.value })} aria-label={`Color for ${c.name}`} />
             <input className="grow" defaultValue={c.name} key={c.id + c.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== c.name && edit(c.id, { name: e.target.value.trim() })} aria-label="Category name" />
             <span className="tiny muted">{items.filter((x) => x.category === c.id).length}</span>
             <button className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</button>

@@ -7,7 +7,11 @@ import { sendTestNotification } from '../lib/notify'
 import { REMIND_OPTIONS } from '../lib/reminders'
 import { Icon } from '../components/Icon'
 import { DataCard, DesktopCard } from '../components/DataSettings'
-import { isComputerApp, isDesktop, isMac, openExternal } from '../lib/platform'
+import { isComputerApp, isDesktop, isMac, isMobileApp, openExternal } from '../lib/platform'
+import { showShortcuts } from '../components/Shortcuts'
+import { CURRENCIES, currencyName, regionDefaults } from '../lib/locale'
+import { fmtLong, fmtTime, todayStr } from '../lib/date'
+import { useMoney } from '../lib/hooks'
 
 export const WIDGET_LABELS: Record<WidgetId, string> = {
   focus: 'Focus of the day',
@@ -24,11 +28,11 @@ export const WIDGET_LABELS: Record<WidgetId, string> = {
   quicknote: 'Quick note',
 }
 
-const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'JPY', 'CHF', 'SEK', 'NOK', 'DKK', 'INR', 'BRL', 'MXN', 'ZAR', 'CNY', 'KRW', 'SGD', 'PLN']
-
 export default function SettingsPage() {
   const settings = useStore((s) => s.settings)
   const patch = useStore((s) => s.patchSettings)
+  const setUnits = useStore((s) => s.setUnits)
+  const money = useMoney()
 
   const moveWidget = (i: number, d: number) => {
     const w = [...settings.widgets]
@@ -40,13 +44,13 @@ export default function SettingsPage() {
 
   return (
     <div style={{ maxWidth: 860 }}>
-      <PageHeader title="Settings" icon="sliders" subtitle="Colours, modules and your data" />
+      <PageHeader title="Settings" icon="sliders" subtitle="Look, region, modules and your data" />
       <div className="stack" style={{ gap: 18 }}>
         <Card title="Profile & appearance">
           <div className="form">
             <div className="form-row">
               <Field label="Your name">
-                <input value={settings.name} onChange={(e) => patch({ name: e.target.value })} placeholder="What should we call you?" />
+                <input value={settings.name} onChange={(e) => patch({ name: e.target.value })} placeholder="First name is fine" />
               </Field>
               <Field label="Theme">
                 <Segmented options={[{ id: 'system', label: 'System' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} value={settings.theme} onChange={(theme) => patch({ theme })} />
@@ -78,37 +82,81 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        <Card title="Preferences">
+        <Card
+          title="Region & units"
+          actions={
+            <button
+              className="btn btn-sm btn-ghost"
+              title="Use the currency, week and units that fit this device's region"
+              onClick={() => {
+                const d = regionDefaults()
+                patch({ currency: d.currency, weekStart: d.weekStart, clock: d.clock })
+                setUnits({ weightUnit: d.weightUnit, distanceUnit: d.distanceUnit })
+              }}
+            >
+              Match this device
+            </button>
+          }
+        >
           <div className="form">
             <div className="form-row">
               <Field label="Currency">
                 <select value={settings.currency} onChange={(e) => patch({ currency: e.target.value })}>
                   {[...new Set([settings.currency, ...CURRENCIES])].map((c) => (
-                    <option key={c}>{c}</option>
+                    <option key={c} value={c}>
+                      {c} · {currencyName(c)}
+                    </option>
                   ))}
                 </select>
               </Field>
               <Field label="Week starts on">
-                <select value={settings.weekStart} onChange={(e) => patch({ weekStart: Number(e.target.value) as 0 | 1 })}>
+                <select value={settings.weekStart} onChange={(e) => patch({ weekStart: Number(e.target.value) as 0 | 1 | 6 })}>
                   <option value={0}>Sunday</option>
                   <option value={1}>Monday</option>
+                  <option value={6}>Saturday</option>
                 </select>
               </Field>
-              <Field label="Weight unit">
-                <select value={settings.weightUnit} onChange={(e) => patch({ weightUnit: e.target.value as 'kg' | 'lb' })}>
-                  <option value="kg">kg</option>
-                  <option value="lb">lb</option>
+              <Field label="Clock">
+                <select value={settings.clock} onChange={(e) => patch({ clock: e.target.value as 'auto' | '12' | '24' })}>
+                  <option value="auto">Same as this device</option>
+                  <option value="12">12-hour</option>
+                  <option value="24">24-hour</option>
                 </select>
               </Field>
             </div>
             <div className="form-row">
-              <Field label="Daily calorie goal">
+              <Field label="Weight">
+                <select value={settings.weightUnit} onChange={(e) => setUnits({ weightUnit: e.target.value as 'kg' | 'lb' })}>
+                  <option value="kg">Kilograms (kg)</option>
+                  <option value="lb">Pounds (lb)</option>
+                </select>
+              </Field>
+              <Field label="Distance">
+                <select value={settings.distanceUnit} onChange={(e) => setUnits({ distanceUnit: e.target.value as 'km' | 'mi' })}>
+                  <option value="km">Kilometers (km)</option>
+                  <option value="mi">Miles (mi)</option>
+                </select>
+              </Field>
+              <Field label="Looks like">
+                <div className="muted small" style={{ paddingTop: 9 }}>
+                  {fmtLong(todayStr())} · {fmtTime('17:30')} · {money(1234.5)}
+                </div>
+              </Field>
+            </div>
+            <p className="muted small">Dates and numbers follow this device’s language. Changing a unit converts the weights and distances you have already logged (you can undo it).</p>
+          </div>
+        </Card>
+
+        <Card title="Daily targets">
+          <div className="form">
+            <div className="form-row">
+              <Field label="Calories">
                 <input type="number" min={0} value={settings.calorieGoal} onChange={(e) => patch({ calorieGoal: Number(e.target.value) })} />
               </Field>
-              <Field label="Water goal (glasses)">
+              <Field label="Water (glasses)">
                 <input type="number" min={1} value={settings.waterGoal} onChange={(e) => patch({ waterGoal: Number(e.target.value) || 1 })} />
               </Field>
-              <Field label="Sleep goal (hours)">
+              <Field label="Sleep (hours)">
                 <input type="number" min={1} max={14} step={0.5} value={settings.sleepGoal} onChange={(e) => patch({ sleepGoal: Number(e.target.value) || 8 })} />
               </Field>
             </div>
@@ -138,7 +186,7 @@ export default function SettingsPage() {
           <div className="form">
             <p className="muted small">
               {isComputerApp
-                ? `Life checks every few seconds while it’s running — including from the ${isMac ? 'menu bar' : 'tray'} when the window is closed. Anything that came due while Life wasn’t running shows up when you start it (up to 24 hours back).`
+                ? `Life checks every few seconds while it’s running, including from the ${isMac ? 'menu bar' : 'tray'} when the window is closed. Anything that came due while Life wasn’t running shows up when you start it (up to 24 hours back).`
                 : 'Life checks every few seconds while it’s open (or installed as an app) and notifies you in-app. Anything that came due while it was closed shows up when you return (up to 24 hours back).'}
             </p>
             <label className="row gap-s">
@@ -224,16 +272,24 @@ export default function SettingsPage() {
 
         <Card title="About Life">
           <p className="small">
-            <strong>Life {__APP_VERSION__}</strong> — a private planner for your whole life. Everything you enter stays on
-            this device: no account, no tracking, no network calls.
+            <strong>Life {__APP_VERSION__}</strong>. A private planner that keeps everything you enter on this device: no
+            account, no tracking, no network calls.
           </p>
           <p className="muted small">
-            Free and open source (MIT licence).{' '}
+            Free and open source (MIT license).{' '}
             <a href="https://github.com/Moalei/life" onClick={(e) => { e.preventDefault(); openExternal('https://github.com/Moalei/life') }}>
               Source, releases and bug reports on GitHub
             </a>
             .
           </p>
+          {!isMobileApp && (
+            <div className="row gap-s">
+              <button className="btn btn-sm" onClick={showShortcuts}>
+                Keyboard shortcuts
+              </button>
+              <span className="muted small">or press ? anywhere</span>
+            </div>
+          )}
         </Card>
       </div>
     </div>

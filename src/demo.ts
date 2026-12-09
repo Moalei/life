@@ -14,6 +14,11 @@ export function makeDemo(settings: Settings): Data {
   const today = todayStr()
   const pick = <T,>(arr: T[]) => arr[Math.floor(r() * arr.length)]
   const mondayThisWeek = startOfWeek(today, 1)
+  // the sample numbers are written in kg and km, so convert them to whatever units are set
+  const lb = settings.weightUnit === 'lb'
+  const mi = settings.distanceUnit === 'mi'
+  const heavy = (kg: number) => (lb ? Math.round((kg * 2.20462) / 5) * 5 : Math.round(kg / 2.5) * 2.5)
+  const dist = (km: number) => (mi ? Math.round(km * 0.621371 * 10) / 10 : km)
 
   d.settings = { ...settings }
 
@@ -50,6 +55,7 @@ export function makeDemo(settings: Settings): Data {
     done: false,
     order: d.tasks.length,
     createdAt: Date.now(),
+    doneAt: extra.done ? Date.now() - (d.tasks.length % 4) * 86400000 - 3600000 : undefined,
     ...extra,
   })
   d.tasks = []
@@ -189,11 +195,11 @@ export function makeDemo(settings: Settings): Data {
       name: ro.name,
       kind: ro.exercises.length ? 'Strength' : 'Run',
       duration: ro.exercises.length ? 50 + Math.round(r() * 15) : 35,
-      distance: ro.exercises.length ? undefined : 5 + Math.round(r() * 20) / 10,
+      distance: ro.exercises.length ? undefined : dist(5 + Math.round(r() * 20) / 10),
       exercises: ro.exercises.map((name, n) => ({
         id: 'x' + workouts.length + n,
         name,
-        sets: Array.from({ length: 3 }, () => ({ reps: 8 + Math.floor(r() * 3), weight: Math.round((40 + n * 5 + progress * 10) / 2.5) * 2.5 })),
+        sets: Array.from({ length: 3 }, () => ({ reps: 8 + Math.floor(r() * 3), weight: heavy(40 + n * 5 + progress * 10) })),
       })),
     })
   }
@@ -201,7 +207,7 @@ export function makeDemo(settings: Settings): Data {
   d.metrics = Array.from({ length: 9 }, (_, i) => ({
     id: 'm' + i,
     date: addDays(today, -7 * (8 - i)),
-    weight: Math.round((82 - i * 0.4 + (r() - 0.5)) * 10) / 10,
+    weight: Math.round((82 - i * 0.4 + (r() - 0.5)) * (lb ? 2.20462 : 1) * 10) / 10,
   }))
 
   // ---- Habits & daily logs
@@ -245,7 +251,7 @@ export function makeDemo(settings: Settings): Data {
       id: 'go1',
       title: 'Run a half marathon',
       area: 'Fitness',
-      description: 'Autumn race — build up gradually.',
+      description: 'Autumn race. Build up gradually.',
       target: addMonths(today, 5),
       progress: 0,
       status: 'active',
@@ -256,7 +262,7 @@ export function makeDemo(settings: Settings): Data {
         { id: 'm4', text: 'Register for the race', done: false },
       ],
     },
-    { id: 'go2', title: 'Save $10k emergency fund', area: 'Money', target: addMonths(today, 4), progress: 80, status: 'active', milestones: [] },
+    { id: 'go2', title: 'Build the emergency fund', area: 'Money', target: addMonths(today, 4), progress: 80, status: 'active', milestones: [] },
     {
       id: 'go3',
       title: 'Read 24 books this year',
@@ -276,7 +282,7 @@ export function makeDemo(settings: Settings): Data {
       icon: '👋',
       pinned: true,
       updatedAt: Date.now(),
-      body: `# Welcome to Life\n\nThis is your **personal operating system**. Everything lives on your device — nothing is uploaded.\n\n## Make it yours\n- Turn modules on or off in *Settings*\n- Rearrange the dashboard with *Customize*\n- Build your own trackers with **Collections** (books, plants, gifts…)\n\n## Quick tips\n- [x] Press Ctrl/⌘ + K to search or jump anywhere\n- [ ] Add your first event in the Calendar\n- [ ] Back up your data from Settings\n\n> Notes support markdown: headings, lists, checkboxes, **bold**, *italic*, \`code\` and [links](https://example.com).`,
+      body: `# Welcome to Life\n\nThis is a sample note. Everything in Life stays on your device and nothing is uploaded.\n\n## Make it yours\n- Turn parts of Life on or off in *Settings*\n- Rearrange the Today screen with *Customize*\n- Build your own trackers with **Collections** (books, plants, gift ideas…)\n\n## Handy to know\n- [x] Press Ctrl/⌘ + K to search or jump anywhere\n- [ ] Add your first event in the Calendar\n- [ ] Make a backup from Settings\n\n> Notes support markdown: headings, lists, checkboxes, **bold**, *italic*, \`code\` and [links](https://example.com).`,
     },
     { id: 'n2', title: 'Gift ideas', category: 'notes-personal', icon: '🎁', updatedAt: Date.now() - 86400000, body: "## Mom\n- Pottery class voucher\n- Herb garden kit\n\n## Sam\n- Trail running shoes\n- Good coffee beans" },
   ]

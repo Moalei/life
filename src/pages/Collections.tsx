@@ -26,9 +26,9 @@ const TEMPLATES: Template[] = [
   { name: 'Trips', icon: '✈️', blurb: 'Places to go and trips planned.', view: 'board', groupBy: 'Status', fields: [f('Destination', 'text'), f('Status', 'select', ['Dreaming', 'Planning', 'Booked', 'Done']), f('When', 'date'), f('Budget', 'number'), f('Link', 'url')] },
   { name: 'Wishlist', icon: '🎁', blurb: 'Things you want to buy, with prices.', view: 'table', fields: [f('Item', 'text'), f('Price', 'number'), f('Priority', 'select', ['Low', 'Medium', 'High']), f('Link', 'url'), f('Bought', 'checkbox')] },
   { name: 'Home maintenance', icon: '🏠', blurb: 'Recurring chores and repairs.', view: 'table', fields: [f('Task', 'text'), f('Area', 'select', ['Kitchen', 'Bathroom', 'Garden', 'Garage', 'Whole house']), f('Last done', 'date'), f('Next due', 'date'), f('Done', 'checkbox')] },
-  { name: 'Subscriptions', icon: '📦', blurb: 'Every recurring service in one list.', view: 'table', fields: [f('Service', 'text'), f('Cost / month', 'number'), f('Renews', 'date'), f('Category', 'select', ['Entertainment', 'Software', 'Health', 'News', 'Other']), f('Active', 'checkbox')] },
+  { name: 'Subscriptions', icon: '📦', blurb: 'What you pay for each month, and when it renews.', view: 'table', fields: [f('Service', 'text'), f('Cost / month', 'number'), f('Renews', 'date'), f('Category', 'select', ['Entertainment', 'Software', 'Health', 'News', 'Other']), f('Active', 'checkbox')] },
   { name: 'Plants', icon: '🌱', blurb: 'Watering and care for your plants.', view: 'gallery', fields: [f('Plant', 'text'), f('Location', 'text'), f('Last watered', 'date'), f('Light', 'select', ['Low', 'Medium', 'Bright'])] },
-  { name: 'Gift ideas', icon: '🎀', blurb: 'Never run out of ideas again.', view: 'table', fields: [f('Idea', 'text'), f('For', 'text'), f('Occasion', 'text'), f('Price', 'number'), f('Got it', 'checkbox')] },
+  { name: 'Gift ideas', icon: '🎀', blurb: 'Who it’s for, the occasion and what you’d get them.', view: 'table', fields: [f('Idea', 'text'), f('For', 'text'), f('Occasion', 'text'), f('Price', 'number'), f('Got it', 'checkbox')] },
   { name: 'Vehicle log', icon: '🚗', blurb: 'Services, fuel and mileage.', view: 'table', fields: [f('What', 'text'), f('Date', 'date'), f('Mileage', 'number'), f('Cost', 'number'), f('Notes', 'text')] },
 ]
 
@@ -48,7 +48,7 @@ export function NewCollectionModal({ onClose, onCreated }: { onClose: () => void
   return (
     <Modal title="Create a collection" onClose={onClose} wide>
       <p className="muted" style={{ marginBottom: 12 }}>
-        Collections are your own mini-databases. Pick a template or start blank, then change anything — fields, views, names.
+        Collections are your own mini-databases. Pick a template or start blank, then change anything: fields, views, names.
       </p>
       <div className="grid-2">
         {TEMPLATES.map((t) => (
@@ -112,7 +112,7 @@ function Cell({ field, value, onChange, bare }: { field: FieldDef; value: unknow
     case 'select':
       return (
         <select className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
-          <option value="">—</option>
+          <option value="">None</option>
           {(field.options ?? []).map((o) => (
             <option key={o}>{o}</option>
           ))}
@@ -124,10 +124,10 @@ function Cell({ field, value, onChange, bare }: { field: FieldDef; value: unknow
 }
 
 function Display({ field, value }: { field: FieldDef; value: unknown }) {
-  if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) return <span className="muted">—</span>
+  if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) return <span className="muted">-</span>
   switch (field.type) {
     case 'checkbox':
-      return value ? <Icon name="check" size={16} style={{ color: 'var(--ok)' }} /> : <span className="muted">—</span>
+      return value ? <Icon name="check" size={16} style={{ color: 'var(--ok)' }} /> : <span className="muted">-</span>
     case 'rating':
       return <Stars value={value as number} size={14} />
     case 'date':

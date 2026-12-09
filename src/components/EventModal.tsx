@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import type { CalEvent, DateStr, Repeat } from '../types'
 import { Field, Modal, Swatches } from './ui'
 import { COLORS } from '../lib/hooks'
-import { todayStr } from '../lib/date'
+import { fmtTime, todayStr } from '../lib/date'
 import RemindSelect from './RemindSelect'
 import { CategorySelect } from './Categories'
 import { useCategories } from '../lib/categories'
@@ -106,14 +106,14 @@ export default function EventModal({ event, date, onClose }: { event?: CalEvent;
             </Field>
           )}
         </div>
-        <RemindSelect value={e.remind} onChange={(v) => set('remind', v)} hint={e.allDay ? 'All-day events notify relative to 9:00 AM.' : undefined} />
+        <RemindSelect value={e.remind} onChange={(v) => set('remind', v)} hint={e.allDay ? `All-day events notify relative to ${fmtTime('09:00')}.` : undefined} />
         <Field label="Location">
           <input value={e.location ?? ''} onChange={(ev) => set('location', ev.target.value)} />
         </Field>
         <Field label="Notes">
           <textarea value={e.notes ?? ''} onChange={(ev) => set('notes', ev.target.value)} />
         </Field>
-        <Field label="Category" hint="Picking one also sets the colour. Manage categories in Settings.">
+        <Field label="Category" hint="Picking one also sets the color. Manage categories in Settings.">
           <CategorySelect scope="events" value={e.category} onChange={(category) => setE((p) => ({ ...p, category, color: cats.find((c) => c.id === category)?.color ?? p.color }))} />
         </Field>
         <Field label="Color">

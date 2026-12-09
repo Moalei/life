@@ -47,7 +47,7 @@ TIPS
 ----
 * Press Ctrl/Cmd + K anywhere to search or jump to a page.
 * Settings lets you hide modules, rearrange the Today page, pick a paper
-  colour, theme and accent, and set currency and units.
+  color, theme and accent, and set currency and units.
 * "Load sample data" in Settings fills Life with an example so you can explore.
 
 

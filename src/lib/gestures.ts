@@ -73,7 +73,7 @@ export function useNavGestures(open: boolean, setOpen: (v: boolean) => void) {
   useEffect(() => {
     if (!isMobileApp) return
     let off: (() => void) | undefined
-    let cancelled = false
+    let canceled = false
     void import('@tauri-apps/api/app').then(async ({ onBackButtonPress, exit }) => {
       const l = await onBackButtonPress(({ canGoBack }) => {
         const { open: isOpen, setOpen: set } = state.current
@@ -82,11 +82,11 @@ export function useNavGestures(open: boolean, setOpen: (v: boolean) => void) {
         else if (canGoBack) window.history.back()
         else void exit(0)
       })
-      if (cancelled) void l.unregister()
+      if (canceled) void l.unregister()
       else off = () => void l.unregister()
     })
     return () => {
-      cancelled = true
+      canceled = true
       off?.()
     }
   }, [])

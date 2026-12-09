@@ -4,6 +4,7 @@ import { useToasts, snooze } from '../lib/notify'
 import { KIND_ICON, ago, dueReminders, inFuture } from '../lib/reminders'
 import type { AppNotification } from '../types'
 import { cx } from './ui'
+import { fmtStamp, fmtTime } from '../lib/date'
 import { Icon, Spot } from './Icon'
 
 export const useUnreadCount = () => useStore((s) => s.notifications.filter((n) => !n.read && !n.snoozeUntil).length)
@@ -23,7 +24,7 @@ function SnoozeMenu({ id }: { id: string }) {
       <option value="10">10 minutes</option>
       <option value="60">1 hour</option>
       <option value="180">3 hours</option>
-      <option value="tomorrow">Tomorrow 9 AM</option>
+      <option value="tomorrow">Tomorrow {fmtTime('09:00')}</option>
     </select>
   )
 }
@@ -143,7 +144,7 @@ export function NotificationCenter({ onClose, go }: { onClose: () => void; go: (
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="truncate">{u.title}</div>
                 <div className="tiny muted">
-                  {new Date(u.at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · {inFuture(u.at, now)}
+                  {fmtStamp(u.at, { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · {inFuture(u.at, now)}
                 </div>
               </div>
             </div>

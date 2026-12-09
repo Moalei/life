@@ -12,8 +12,9 @@ import TaskModal from '../components/TaskModal'
 import { TxModal } from './Finance'
 import { WorkoutModal } from './Fitness'
 import { Rating, WaterTracker } from './Journal'
-import { addDays, diffDays, fmtShort, fmtTime, occursOn, parse, relativeDay, weekday } from '../lib/date'
-import { PRIORITY, accountBalance, goalProgress, habitDue, habitStreak, monthTotals, useMoney, useToday } from '../lib/hooks'
+import { addDays, diffDays, fmtHour, fmtShort, fmtTime, occursOn, parse, relativeDay, weekday } from '../lib/date'
+import { NAV } from '../lib/nav'
+import { PRIORITY, accountBalance, goalProgress, habitDue, habitStreak, monthTotals, useCheckHabit, useMoney, useToday } from '../lib/hooks'
 import { useCalendarItems, type CalItem } from './Calendar'
 import { toggleTask } from '../lib/actions'
 import { atTime } from '../lib/reminders'
@@ -35,7 +36,7 @@ const WIDGET_MODULE: Partial<Record<WidgetId, ModuleId>> = {
   goals: 'goals',
   quicknote: 'notes',
 }
-/** Each widget wears its section's colour */
+/** Each widget wears its section's color */
 const WIDGET_COLOR: Partial<Record<WidgetId, string>> = {
   schedule: '#3f7cac',
   upcoming: '#3f7cac',
@@ -65,6 +66,7 @@ export default function Dashboard({ go }: { go: (p: string) => void }) {
   const itemsFor = useCalendarItems(NO_LAYERS)
   const [modal, setModal] = useState<Modal>(null)
   const [name, setName] = useState(settings.name)
+  const [picked, setPicked] = useState(settings.modules)
   const hour = new Date().getHours()
   const greeting = hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
@@ -84,7 +86,7 @@ export default function Dashboard({ go }: { go: (p: string) => void }) {
       habitsLeft && `${plural(habitsLeft, 'habit')} to go`,
     ].filter(Boolean) as string[]
     if (bits.length) bits[0] = `Today: ${bits[0]}`
-    const line = bits.length ? `${bits.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : 'A clear day — nothing on the books.'
+    const line = bits.length ? `${bits.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : 'A clear day. Nothing on the books.'
     return { line, next }
   }, [itemsFor, tasks, habits, habitLogs, reminders, today])
 
@@ -171,22 +173,32 @@ export default function Dashboard({ go }: { go: (p: string) => void }) {
       {!settings.onboarded && isEmpty && (
         <Card className="welcome mb">
           <h2 style={{ fontSize: '1.35rem' }}>Welcome to Life</h2>
-          <p className="muted" style={{ margin: '6px 0 14px', maxWidth: 560 }}>
-            One calm place for your calendar, tasks, money, meals, workouts and habits. Everything stays on this device. Tell us your name, then start fresh or look around with sample data.
+          <p className="muted" style={{ margin: '6px 0 14px', maxWidth: 580 }}>
+            Your calendar, tasks, money, meals, workouts and habits in one app. Everything stays on this device. Choose the parts you want in the sidebar; you can change this any time in Settings.
           </p>
+          <div className="cat-chips" role="group" aria-label="Parts of Life to use">
+            {NAV.filter((n) => n.id !== 'home').map((n) => {
+              const on = picked[n.id as ModuleId]
+              return (
+                <button key={n.id} className={cx('cat-chip', on && 'on')} style={{ '--c': n.color } as CSSProperties} aria-pressed={on} onClick={() => setPicked((p) => ({ ...p, [n.id]: !p[n.id as ModuleId] }))}>
+                  <i /> {n.label}
+                </button>
+              )
+            })}
+          </div>
           <div className="row gap wrap">
-            <input style={{ width: 220 }} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
-            <button className="btn btn-primary" onClick={() => patchSettings({ name: name.trim(), onboarded: true })}>
+            <input style={{ width: 220 }} placeholder="Your name (optional)" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
+            <button className="btn btn-primary" onClick={() => patchSettings({ name: name.trim(), onboarded: true, modules: picked })}>
               Start fresh
             </button>
             <button
               className="btn"
               onClick={() => {
-                patchSettings({ name: name.trim() })
                 loadDemo()
+                patchSettings({ name: name.trim(), modules: picked })
               }}
             >
-              Explore with sample data
+              Look around with sample data
             </button>
           </div>
         </Card>
@@ -259,7 +271,7 @@ function DayStrip({ items }: { items: CalItem[] }) {
       <div className="ds-track" style={{ height }}>
         {hours.map((h) => (
           <span key={h} className="ds-tick" style={{ left: `${((h * 60 - from) / span) * 100}%` }}>
-            <i>{h === 12 ? '12p' : h > 12 ? `${h - 12}p` : `${h}a`}</i>
+            <i>{fmtHour(h)}</i>
           </span>
         ))}
         {placed.length === 0 && <span className="ds-empty"><span>No timed plans today</span></span>}
@@ -299,7 +311,7 @@ function ScheduleWidget({ date, onAdd }: { date: string; onAdd: () => void }) {
   return (
     <Card title="Today’s schedule" icon="calendar" actions={<button className="btn btn-sm" onClick={onAdd}>+ Add</button>}>
       {items.length === 0 ? (
-        <Empty art="sun" title="A clear day" text="Nothing scheduled. Add something, or enjoy the space." />
+        <Empty art="sun" title="A clear day" text="Nothing is scheduled for today." />
       ) : (
         <div className="list">
           {items.map((it) => {
@@ -399,7 +411,7 @@ function HabitsWidget({ date, go }: { date: string; go: (p: string) => void }) {
   const habitCats = useCategories('habits')
   const habits = useStore((s) => s.habits)
   const logs = useStore((s) => s.habitLogs)
-  const toggle = useStore((s) => s.toggleHabit)
+  const check = useCheckHabit()
   const due = sortByCategory(habits.filter((h) => !h.archived && habitDue(h, date)), habitCats)
   const done = due.filter((h) => logs[h.id]?.includes(date)).length
   return (
@@ -412,14 +424,14 @@ function HabitsWidget({ date, go }: { date: string; go: (p: string) => void }) {
             <Ring value={(done / due.length) * 100} size={52}>
               {done}/{due.length}
             </Ring>
-            <span className="muted small">{done === due.length ? 'All done — lovely.' : `${due.length - done} to go today`}</span>
+            <span className="muted small">{done === due.length ? 'All done. Lovely.' : `${due.length - done} to go today`}</span>
           </div>
           <div className="list">
             {due.map((h) => {
               const on = logs[h.id]?.includes(date) ?? false
               return (
-                <div key={h.id} className="list-item" onClick={() => toggle(h.id, date)} style={{ cursor: 'pointer' }}>
-                  <Check checked={on} color={h.color} onChange={() => toggle(h.id, date)} label={h.name} />
+                <div key={h.id} className="list-item" onClick={() => check(h, date)} style={{ cursor: 'pointer' }}>
+                  <Check checked={on} color={h.color} onChange={() => check(h, date)} label={h.name} />
                   <span>{h.icon}</span>
                   <span className={cx('grow', on && 'done')}>{h.name}</span>
                   <CategoryTag scope="habits" id={h.category} />
@@ -488,7 +500,7 @@ function MealsWidget({ date, go }: { date: string; go: (p: string) => void }) {
                 <div key={slot} className="list-item">
                   <span className="muted small" style={{ width: 78, flex: 'none' }}>{slot}</span>
                   <div className="grow stack-s" style={{ minWidth: 0 }}>
-                    {items.length === 0 && <span className="muted small">—</span>}
+                    {items.length === 0 && <span className="muted small">-</span>}
                     {items.map((m) => (
                       <div key={m.id} className="row gap-s">
                         <Check checked={!!m.eaten} onChange={() => update('mealPlan', m.id, { eaten: !m.eaten })} label={`${m.title} eaten`} />
@@ -510,6 +522,7 @@ function WorkoutWidget({ date, onLog, go }: { date: string; onLog: () => void; g
   const workouts = useStore((s) => s.workouts)
   const routines = useStore((s) => s.routines)
   const schedule = useStore((s) => s.routineSchedule)
+  const dUnit = useStore((s) => s.settings.distanceUnit)
   const logged = workouts.filter((w) => w.date === date)
   const planned = routines.find((r) => r.id === schedule[weekday(date)])
   const last7 = workouts.filter((w) => w.date > addDays(date, -7) && w.date <= date).length
@@ -520,7 +533,7 @@ function WorkoutWidget({ date, onLog, go }: { date: string; onLog: () => void; g
           <div key={w.id} className="row gap-s">
             <Check checked onChange={() => go('/fitness')} label="Logged" />
             <span className="grow">
-              <strong>{w.name}</strong> <span className="muted small">{[w.duration && `${w.duration} min`, w.distance && `${w.distance} km`].filter(Boolean).join(' · ')}</span>
+              <strong>{w.name}</strong> <span className="muted small">{[w.duration && `${w.duration} min`, w.distance && `${w.distance} ${dUnit}`].filter(Boolean).join(' · ')}</span>
             </span>
           </div>
         ))}

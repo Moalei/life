@@ -71,8 +71,9 @@ export function SnackHost() {
     return () => window.removeEventListener('keydown', h)
   }, [])
 
-  // an undo offer is more important than an info message, an error more important than both
-  const showSnack = snack && (snack.tone === 'error' || !entry)
+  // an undo offer is more important than an info message said at the same moment, an error more important than both;
+  // a message said after the offer was made is news, so it shows first and the offer comes back after it
+  const showSnack = snack && (snack.tone === 'error' || !entry || snack.at > entry.at)
   return (
     <div className="snack-host" aria-live="polite">
       {showSnack ? (

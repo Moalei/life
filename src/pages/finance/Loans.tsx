@@ -97,7 +97,7 @@ export default function Loans() {
           <div className="stat">
             <span className="stat-label">Debt-free</span>
             <span className="stat-value" style={{ fontSize: '1.3rem' }}>
-              {live.length === 0 ? (loans.length ? 'Done' : '—') : lastDone ? fmtMonth(lastDone) : 'Never'}
+              {live.length === 0 ? (loans.length ? 'Done' : '-') : lastDone ? fmtMonth(lastDone) : 'Never'}
             </span>
             {plan.none.never && <span className="neg small">A payment is below the interest</span>}
           </div>
@@ -209,10 +209,10 @@ export default function Loans() {
                       <strong>{label}</strong>
                       <div className="muted small">{hint}</div>
                     </td>
-                    <td>{r.never ? '—' : fmtMonth(payoffDate(r.months))}</td>
-                    <td>{r.never ? '—' : span(r.months)}</td>
-                    <td>{r.never ? '—' : money(r.totalInterest)}</td>
-                    <td className="pos">{label === 'Minimums only' || r.never || plan.none.never ? '—' : money(Math.max(0, plan.none.totalInterest - r.totalInterest))}</td>
+                    <td>{r.never ? '-' : fmtMonth(payoffDate(r.months))}</td>
+                    <td>{r.never ? '-' : span(r.months)}</td>
+                    <td>{r.never ? '-' : money(r.totalInterest)}</td>
+                    <td className="pos">{label === 'Minimums only' || r.never || plan.none.never ? '-' : money(Math.max(0, plan.none.totalInterest - r.totalInterest))}</td>
                   </tr>
                 ))}
               </tbody>

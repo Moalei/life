@@ -16,6 +16,9 @@ zipdir() { # zipdir <folder-inside-stage> <zipfile>
   else (cd "$STAGE" && python -m zipfile -c "../$(basename "$2")" "$1"); fi
 }
 
+# strip your user name and folders from the binary (see clean-paths.sh)
+source scripts/clean-paths.sh
+
 echo "==> Building the desktop app v$VERSION (this also builds the web app)"
 npx tauri build --no-bundle
 mkdir -p "$OUT"

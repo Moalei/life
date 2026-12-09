@@ -6,6 +6,7 @@ import { Icon, Logo } from './components/Icon'
 import type { ModuleId } from './types'
 import { COLLECTION_COLOR, GROUP_LABEL, NAV, SETTINGS_COLOR, colorForPath, type NavItem } from './lib/nav'
 import Palette from './components/Palette'
+import Shortcuts from './components/Shortcuts'
 import { NotificationCenter, ToastHost, useUnreadCount } from './components/Notifications'
 import { useReminderEngine } from './lib/notify'
 import Dashboard from './pages/Dashboard'
@@ -18,6 +19,7 @@ import FitnessPage from './pages/Fitness'
 import HabitsPage from './pages/Habits'
 import GoalsPage from './pages/Goals'
 import JournalPage from './pages/Journal'
+import ReviewPage from './pages/Review'
 import RemindersPage from './pages/Reminders'
 import CollectionPage, { NewCollectionModal } from './pages/Collections'
 import SettingsPage from './pages/Settings'
@@ -28,10 +30,13 @@ import { desktop, isComputerApp, isDesktop, modKey, openExternal } from './lib/p
 import TitleBar from './components/TitleBar'
 import { say } from './lib/dialog'
 import { useNavGestures } from './lib/gestures'
+import { setClock } from './lib/date'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
 export default function App() {
   const settings = useStore((s) => s.settings)
+  // the clock format has to be known before any page formats a time, so set it while rendering
+  setClock(settings.clock)
   const collections = useStore((s) => s.collections)
   const processRecurring = useStore((s) => s.processRecurring)
   const [path, go] = useRoute()
@@ -67,7 +72,7 @@ export default function App() {
     return () => clearTimeout(t)
   }, [])
 
-  // Desktop app behaviour
+  // Desktop app behavior
   useEffect(() => {
     if (!isDesktop) return
     // Save everything before the app exits
@@ -112,7 +117,7 @@ export default function App() {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
       root.setAttribute('data-theme', settings.theme === 'system' ? (mq.matches ? 'dark' : 'light') : settings.theme)
-      // On Android, colour the status bar to match the top bar (see MainActivity)
+      // On Android, color the status bar to match the top bar (see MainActivity)
       const native = (window as unknown as { LifeNative?: { setBars(color: string, dark: boolean): void } }).LifeNative
       if (native) native.setBars(getComputedStyle(root).getPropertyValue('--surface').trim(), root.getAttribute('data-theme') === 'dark')
     }
@@ -186,6 +191,9 @@ export default function App() {
         break
       case '/journal':
         page = gated('journal', <JournalPage />)
+        break
+      case '/review':
+        page = gated('review', <ReviewPage />)
         break
       case '/settings':
         page = <SettingsPage />
@@ -273,7 +281,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main" ref={mainRef}>
-        <div className="page" key={path.split('/')[1] ?? ''} style={mod ? ({ '--mod': mod } as CSSProperties) : undefined}>
+        <div className="page" key={`${path.split('/')[1] ?? ''}|${settings.clock}`} style={mod ? ({ '--mod': mod } as CSSProperties) : undefined}>
           {page}
         </div>
       </main>
@@ -283,6 +291,7 @@ export default function App() {
       <ConfirmHost />
       <SnackHost />
       {palette && <Palette onClose={() => setPalette(false)} go={go} />}
+      <Shortcuts go={go} openSearch={() => setPalette(true)} />
       {newCol && (
         <NewCollectionModal
           onClose={() => setNewCol(false)}

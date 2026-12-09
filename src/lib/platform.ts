@@ -69,7 +69,7 @@ export const desktop = {
 
 /**
  * Save text to a file the user chooses. Desktop: the system "Save as" dialog. Web: a download.
- * Resolves to false if the user cancelled.
+ * Resolves to false if the user canceled.
  */
 export async function saveTextFile(filename: string, text: string, mime = 'text/plain'): Promise<boolean> {
   filename = filename.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').trim() || 'life-export'

@@ -1,4 +1,4 @@
-// Life — native shell (desktop and Android). The whole app is the web UI in ../src; this file gives it a window,
+// Life: native shell (desktop and Android). The whole app is the web UI in ../src; this file gives it a window,
 // a data file on disk with automatic backups, and on a computer a tray icon, a sync folder, native dialogs
 // and system notifications.
 
@@ -416,6 +416,7 @@ async fn save_text_file(app: AppHandle, filename: String, contents: String, ext:
     let (label, exts): (&str, Vec<&str>) = match ext.as_str() {
         "json" => ("Life backup", vec!["json"]),
         "csv" => ("Spreadsheet (CSV)", vec!["csv"]),
+        "ics" => ("Calendar file", vec!["ics"]),
         other => ("File", vec![other]),
     };
     let picked = app.dialog().file().set_file_name(&filename).add_filter(label, &exts).blocking_save_file();

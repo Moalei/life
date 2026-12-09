@@ -1,6 +1,6 @@
 {
   "name": "life",
-  "description": "A private, all-in-one life planner: calendar, reminders, tasks, money, meals, fitness, habits, goals, journal and notes.",
+  "description": "A private planner for your calendar, reminders, tasks, money, meals, fitness, habits, goals, journal and notes.",
   "private": true,
   "version": "1.2.0",
   "license": "MIT",
@@ -33,7 +33,7 @@
     "tauri": "tauri",
     "desktop": "tauri dev",
     "desktop:build": "tauri build --no-bundle",
-    "android:build": "tauri android build --apk --target aarch64",
+    "android:build": "bash scripts/android-build.sh",
     "desktop:linux": "bash scripts/build-linux.sh",
     "package": "bash scripts/package.sh"
   },

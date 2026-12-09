@@ -4,8 +4,9 @@ import type { Account, Budget, Recurring, SavingsGoal, Transaction } from '../ty
 import { Card, Empty, Field, Modal, PageHeader, Progress, Segmented, Swatches, Tabs, cx } from '../components/ui'
 import { BarChart, Donut, LineChart } from '../components/charts'
 import { COLORS, accountBalance, monthTotals, useMoney } from '../lib/hooks'
-import { addMonths, fmtShort, monthKey, todayStr } from '../lib/date'
-import { download, toCSV } from '../lib/files'
+import { addMonths, fmtShort, monthKey, parse, todayStr } from '../lib/date'
+import { download, pickFile, toCSV } from '../lib/files'
+import CsvImport from '../components/CsvImport'
 import { Icon } from '../components/Icon'
 import { ask } from '../lib/dialog'
 import { position } from '../lib/finance'
@@ -357,6 +358,7 @@ function Ledger() {
   const [account, setAccount] = useState('')
   const [category, setCategory] = useState('')
   const [type, setType] = useState<'all' | 'income' | 'expense'>('all')
+  const [csv, setCsv] = useState<{ name: string; text: string } | null>(null)
 
   const rows = useMemo(() => {
     const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
@@ -413,8 +415,11 @@ function Ledger() {
           <option value="expense">Expenses</option>
         </select>
         <div className="grow" />
+        <button className="btn" onClick={async () => setCsv(await pickFile('.csv,.tsv,.txt,text/csv'))} disabled={!accounts.length} title="Add transactions from a file your bank gave you">
+          Import CSV
+        </button>
         <button className="btn" onClick={exportCsv} disabled={!rows.length}>
-          ⬇ CSV
+          Export CSV
         </button>
         <button className="btn btn-primary" onClick={() => setModal({})} disabled={!accounts.length}>
           + Transaction
@@ -469,6 +474,7 @@ function Ledger() {
         )}
       </Card>
       {modal && <TxModal tx={modal.tx} onClose={() => setModal(null)} />}
+      {csv && <CsvImport file={csv} onClose={() => setCsv(null)} onDone={(first, last) => setMonth(monthKey(first) === monthKey(last) ? monthKey(last) : '')} />}
     </div>
   )
 }
@@ -608,8 +614,8 @@ function Accounts() {
 
   return (
     <div className="stack">
-      <div className="row between">
-        <div className="row gap">
+      <div className="row between wrap gap">
+        <div className="row gap wrap">
           <div className="stat">
             <span className="stat-label">Assets</span>
             <span className="stat-value pos">{money(assets)}</span>
@@ -715,7 +721,7 @@ function Goals() {
   return (
     <div className="stack">
       <div className="row between">
-        <p className="muted">Save toward something specific and watch it grow.</p>
+        <p className="muted">Money you’re setting aside for something specific.</p>
         <button
           className="btn btn-primary"
           onClick={() => {
@@ -869,33 +875,35 @@ function RecurringTab() {
         {recurring.length === 0 ? (
           <Empty art="box" title="Nothing recurring" />
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Frequency</th>
-                <th>Next</th>
-                <th className="right">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...recurring].sort((a, b) => a.nextDate.localeCompare(b.nextDate)).map((r) => (
-                <tr
-                  key={r.id}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => {
-                    setDraft({ ...r })
-                    setEdit(r)
-                  }}
-                >
-                  <td>{r.title}</td>
-                  <td className="muted">{r.frequency}</td>
-                  <td className="muted">{fmtShort(r.nextDate)}</td>
-                  <td className={cx('right strong', r.type === 'income' && 'pos')}>{r.type === 'income' ? '+' : '−'}{money(r.amount)}</td>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Frequency</th>
+                  <th>Next</th>
+                  <th className="right">Amount</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[...recurring].sort((a, b) => a.nextDate.localeCompare(b.nextDate)).map((r) => (
+                  <tr
+                    key={r.id}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      setDraft({ ...r })
+                      setEdit(r)
+                    }}
+                  >
+                    <td>{r.title}</td>
+                    <td className="muted">{r.frequency}</td>
+                    <td className="muted">{fmtShort(r.nextDate)}</td>
+                    <td className={cx('right strong', r.type === 'income' && 'pos')}>{r.type === 'income' ? '+' : '−'}{money(r.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
       {edit && (
@@ -919,8 +927,9 @@ function RecurringTab() {
                 className="btn btn-primary"
                 disabled={!draft.title.trim() || !draft.amount}
                 onClick={() => {
-                  if (edit === 'new') add('recurring', { ...draft, title: draft.title.trim() })
-                  else update('recurring', edit.id, { ...draft, title: draft.title.trim() })
+                  const item = { ...draft, title: draft.title.trim(), anchorDay: parse(draft.nextDate).getDate() }
+                  if (edit === 'new') add('recurring', item)
+                  else update('recurring', edit.id, item)
                   setEdit(null)
                 }}
               >

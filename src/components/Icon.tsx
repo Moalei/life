@@ -43,7 +43,6 @@ const P = {
   folder: <path d="M3.6 7.4a2 2 0 0 1 2-2h3.7l2 2.2h7.1a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2z" />,
   monitor: <><rect x="3.4" y="4.4" width="17.2" height="11.6" rx="2.2" /><path d="M9 20h6M12 16v4" /></>,
   sync: <><path d="M19.4 9.6A7.6 7.6 0 0 0 5.8 7.4L4.4 9" /><path d="M4.4 4.8V9h4.2" /><path d="M4.6 14.4a7.6 7.6 0 0 0 13.6 2.2l1.4-1.6" /><path d="M19.6 19.2V15h-4.2" /></>,
-  sparkle: <path d="m12 3 1.9 5.3L19.2 10l-5.3 1.8L12 17.2l-1.9-5.4L4.8 10l5.3-1.7z" />,
   pinmap: <><path d="M12 20.8s6-5.4 6-10.2a6 6 0 0 0-12 0c0 4.8 6 10.2 6 10.2z" /><circle cx="12" cy="10.6" r="2.1" /></>,
   link: <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>,
   copy: <><rect x="8.4" y="8.4" width="11.2" height="11.2" rx="2.6" /><path d="M15.6 8.4V6.2a2.6 2.6 0 0 0-2.6-2.6H6.2a2.6 2.6 0 0 0-2.6 2.6V13a2.6 2.6 0 0 0 2.6 2.6h2.2" /></>,
@@ -60,7 +59,7 @@ export function Icon({ name, size = 18, className, style }: { name: IconName; si
   )
 }
 
-/** Soft coloured tile holding an icon — the visual "label" for each part of Life. */
+/** Soft colored tile holding an icon: the visual "label" for each part of Life. */
 export function IconTile({ name, size = 16, color, round }: { name: IconName; size?: number; color?: string; round?: boolean }) {
   return (
     <span className={round ? 'icon-tile round' : 'icon-tile'} style={color ? ({ '--mod': color } as CSSProperties) : undefined}>

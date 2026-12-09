@@ -44,7 +44,7 @@ export function chime() {
       osc.stop(now + i * 0.16 + 0.4)
     })
   } catch {
-    /* audio not available or blocked until the user interacts — ignore */
+    /* audio not available, or blocked until the user interacts: ignore */
   }
 }
 

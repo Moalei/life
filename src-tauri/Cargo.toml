@@ -1,7 +1,7 @@
 [package]
 name = "life"
 version = "1.2.0"
-description = "Life — a private planner for your calendar, tasks, money, meals, fitness, habits and notes"
+description = "Life: a private planner for your calendar, tasks, money, meals, fitness, habits and notes"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/Moalei/life"

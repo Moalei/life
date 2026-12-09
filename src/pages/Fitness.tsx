@@ -3,7 +3,8 @@ import { uid, useStore } from '../store'
 import type { BodyMetric, DateStr, ExerciseEntry, Workout } from '../types'
 import { Card, Empty, Field, Modal, PageHeader, Tabs, cx } from '../components/ui'
 import { BarChart, LineChart } from '../components/charts'
-import { DAY_NAMES, addDays, fmtShort, orderedDayNames, startOfWeek, todayStr, weekday } from '../lib/date'
+import { DAY_NAMES, addDays, fmtShort, orderedDayNames, startOfWeek, todayStr, weekOrder, weekday } from '../lib/date'
+import { lengthUnit } from '../lib/units'
 import { Icon } from '../components/Icon'
 
 type Tab = 'log' | 'plan' | 'body'
@@ -38,6 +39,7 @@ export function WorkoutModal({ workout, date, routineId, onClose }: { workout?: 
   const update = useStore((s) => s.update)
   const remove = useStore((s) => s.remove)
   const unit = useStore((s) => s.settings.weightUnit)
+  const dUnit = useStore((s) => s.settings.distanceUnit)
   const kinds = useStore((s) => s.settings.workoutKinds)
   const history = useStore((s) => s.workouts)
 
@@ -128,7 +130,7 @@ export function WorkoutModal({ workout, date, routineId, onClose }: { workout?: 
           <Field label="Duration (min)">
             <input type="number" min={0} value={w.duration ?? ''} onChange={(e) => setW({ ...w, duration: e.target.value ? Number(e.target.value) : undefined })} />
           </Field>
-          <Field label="Distance (km)">
+          <Field label={`Distance (${dUnit})`}>
             <input type="number" min={0} step="0.1" value={w.distance ?? ''} onChange={(e) => setW({ ...w, distance: e.target.value ? Number(e.target.value) : undefined })} />
           </Field>
         </div>
@@ -187,7 +189,7 @@ function Log() {
     return { label: fmtShort(start), value: workouts.filter((w) => w.date >= start && w.date <= end).length }
   })
   const minutes = thisWeek.reduce((s, w) => s + (w.duration ?? 0), 0)
-  const km = thisWeek.reduce((s, w) => s + (w.distance ?? 0), 0)
+  const dist = thisWeek.reduce((s, w) => s + (w.distance ?? 0), 0)
 
   return (
     <div className="stack">
@@ -207,7 +209,7 @@ function Log() {
         <Card>
           <div className="stat">
             <span className="stat-label">Distance</span>
-            <span className="stat-value">{Math.round(km * 10) / 10} km</span>
+            <span className="stat-value">{Math.round(dist * 10) / 10} {settings.distanceUnit}</span>
           </div>
         </Card>
         <Card>
@@ -232,7 +234,7 @@ function Log() {
                     <strong>{w.name}</strong>
                     <span className="muted small"> · {w.kind}</span>
                   </span>
-                  <span className="muted small">{[w.duration && `${w.duration} min`, w.distance && `${w.distance} km`, w.exercises.length && `${w.exercises.length} exercises`].filter(Boolean).join(' · ')}</span>
+                  <span className="muted small">{[w.duration && `${w.duration} min`, w.distance && `${w.distance} ${settings.distanceUnit}`, w.exercises.length && `${w.exercises.length} exercises`].filter(Boolean).join(' · ')}</span>
                   <span className="muted small" style={{ width: 56, textAlign: 'right' }}>
                     {fmtShort(w.date)}
                   </span>
@@ -286,7 +288,7 @@ function Plan() {
   const [edit, setEdit] = useState<string | 'new' | null>(null)
   const [name, setName] = useState('')
   const [exText, setExText] = useState('')
-  const order = settings.weekStart === 1 ? [1, 2, 3, 4, 5, 6, 0] : [0, 1, 2, 3, 4, 5, 6]
+  const order = weekOrder(settings.weekStart)
   const names = orderedDayNames(settings.weekStart)
   const today = weekday(todayStr())
 
@@ -448,7 +450,7 @@ function Body() {
             <Field label="Body fat %">
               <input type="number" step="0.1" value={draft.bodyFat} onChange={(e) => setDraft({ ...draft, bodyFat: e.target.value })} />
             </Field>
-            <Field label="Waist (cm)">
+            <Field label={`Waist (${lengthUnit(settings)})`}>
               <input type="number" step="0.1" value={draft.waist} onChange={(e) => setDraft({ ...draft, waist: e.target.value })} />
             </Field>
           </div>
@@ -460,7 +462,7 @@ function Body() {
               <span className="muted small" style={{ width: 60 }}>
                 {fmtShort(m.date)}
               </span>
-              <span className="grow small">{[m.weight !== undefined && `${m.weight} ${settings.weightUnit}`, m.bodyFat !== undefined && `${m.bodyFat}% fat`, m.waist !== undefined && `${m.waist} cm waist`].filter(Boolean).join(' · ')}</span>
+              <span className="grow small">{[m.weight !== undefined && `${m.weight} ${settings.weightUnit}`, m.bodyFat !== undefined && `${m.bodyFat}% fat`, m.waist !== undefined && `${m.waist} ${lengthUnit(settings)} waist`].filter(Boolean).join(' · ')}</span>
               <button className="icon-btn" onClick={() => remove('metrics', m.id)} aria-label="Delete">
                 <Icon name="x" size={14} />
               </button>

@@ -26,7 +26,8 @@ export interface Snack {
   id: number
   text: string
   tone?: 'error'
+  at: number
 }
 let n = 0
 export const useSnack = create<{ snack: Snack | null }>(() => ({ snack: null }))
-export const say = (text: string, tone?: 'error') => useSnack.setState({ snack: { id: ++n, text, tone } })
+export const say = (text: string, tone?: 'error') => useSnack.setState({ snack: { id: ++n, text, tone, at: Date.now() } })

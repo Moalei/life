@@ -3,6 +3,7 @@ import { uid, useStore } from '../store'
 import type { Repeat, Task } from '../types'
 import { Check, Field, Modal, TagInput } from './ui'
 import { PRIORITY } from '../lib/hooks'
+import { fmtTime, parse } from '../lib/date'
 import RemindSelect from './RemindSelect'
 import { Icon } from './Icon'
 
@@ -35,7 +36,7 @@ export default function TaskModal({ task, boardId, columnId, due, onClose }: { t
 
   const save = () => {
     if (!t.title.trim()) return
-    const next = { ...t, title: t.title.trim(), dueTime: t.due ? t.dueTime : undefined, remind: t.due ? t.remind : undefined, repeat: t.due ? t.repeat : undefined }
+    const next = { ...t, title: t.title.trim(), dueTime: t.due ? t.dueTime : undefined, remind: t.due ? t.remind : undefined, repeat: t.due ? t.repeat : undefined, anchorDay: t.due && t.repeat && t.repeat !== 'none' ? parse(t.due).getDate() : undefined }
     if (task) update('tasks', task.id, next)
     else add('tasks', next)
     onClose()
@@ -129,7 +130,7 @@ export default function TaskModal({ task, boardId, columnId, due, onClose }: { t
             <Field label="Due time (optional)">
               <input type="time" value={t.dueTime ?? ''} onChange={(e) => set('dueTime', e.target.value || undefined)} />
             </Field>
-            <RemindSelect value={t.remind} onChange={(v) => set('remind', v)} hint={t.dueTime ? undefined : 'Without a time, reminders count from 9:00 AM.'} />
+            <RemindSelect value={t.remind} onChange={(v) => set('remind', v)} hint={t.dueTime ? undefined : `Without a time, reminders count from ${fmtTime('09:00')}.`} />
           </div>
         )}
         <Field label="Labels" hint={allLabels.length ? `Used before: ${allLabels.slice(0, 8).join(', ')}` : 'Press Enter or comma to add'}>

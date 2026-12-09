@@ -4,7 +4,8 @@ import type { Board, Task } from '../types'
 import { Check, Empty, Field, Modal, PageHeader, QuickAdd, Segmented, cx } from '../components/ui'
 import TaskModal from '../components/TaskModal'
 import { PRIORITY } from '../lib/hooks'
-import { diffDays, relativeDay, todayStr } from '../lib/date'
+import { diffDays, fmtTime, relativeDay, todayStr } from '../lib/date'
+import { describeQuick, parseQuick, quickDay } from '../lib/quick'
 import { isDoneColumn, moveTask, toggleTask } from '../lib/actions'
 import { Icon } from '../components/Icon'
 import { ask } from '../lib/dialog'
@@ -49,6 +50,7 @@ export function TaskCard({ task, onOpen, showBoard }: { task: Task; onOpen: () =
 
 function BoardView({ board, onOpen }: { board: Board; onOpen: (t: Task) => void }) {
   const tasks = useStore((s) => s.tasks)
+  const weekStart = useStore((s) => s.settings.weekStart)
   const update = useStore((s) => s.update)
   const add = useStore((s) => s.add)
   const [drag, setDrag] = useState<string | null>(null)
@@ -122,9 +124,23 @@ function BoardView({ board, onOpen }: { board: Board; onOpen: (t: Task) => void 
             <QuickAdd
               placeholder="+ Add a task"
               button="Add"
-              onAdd={(title) =>
-                add('tasks', { boardId: board.id, columnId: col.id, title, priority: 0, labels: [], checklist: [], done: isDoneColumn(col.name), order: Date.now(), createdAt: Date.now() })
-              }
+              preview={(text) => describeQuick(parseQuick(text, new Date(), weekStart), quickDay, fmtTime)}
+              onAdd={(text) => {
+                const q = parseQuick(text, new Date(), weekStart)
+                add('tasks', {
+                  boardId: board.id,
+                  columnId: col.id,
+                  title: q.title,
+                  due: q.date,
+                  dueTime: q.date ? q.time : undefined,
+                  priority: q.priority ?? 0,
+                  labels: q.labels,
+                  checklist: [],
+                  done: isDoneColumn(col.name),
+                  order: Date.now(),
+                  createdAt: Date.now(),
+                })
+              }}
             />
           </div>
         )

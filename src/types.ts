@@ -48,12 +48,16 @@ export interface Task {
   remind?: number
   /** completing it schedules the next one instead (needs `due`) */
   repeat?: Repeat
+  /** day of the month a monthly or yearly repeat is set for (see Recurring.anchorDay) */
+  anchorDay?: number
   priority: 0 | 1 | 2 | 3
   labels: string[]
   checklist: ChecklistItem[]
   done: boolean
   order: number
   createdAt: number
+  /** when it was ticked off (the weekly review counts these) */
+  doneAt?: number
 }
 
 // ---- Finance
@@ -96,6 +100,8 @@ export interface Recurring {
   category: string
   frequency: 'weekly' | 'biweekly' | 'monthly' | 'yearly'
   nextDate: DateStr
+  /** day of the month it was set up for, so a bill on the 31st stays on the 31st (or the last day) */
+  anchorDay?: number
 }
 
 export type AssetKind = 'stock' | 'fund' | 'crypto' | 'retirement' | 'property' | 'vehicle' | 'cash' | 'other'
@@ -198,7 +204,7 @@ export interface Workout {
   name: string
   kind: string
   duration?: number // minutes
-  distance?: number // km
+  distance?: number // in Settings.distanceUnit
   notes?: string
   exercises: ExerciseEntry[]
 }
@@ -218,7 +224,7 @@ export interface Habit {
   color: string
   days: number[] // 0 = Sunday ... 6 = Saturday
   archived?: boolean
-  /** HH:mm — nudge me on scheduled days if not yet done */
+  /** HH:mm. Nudge me on scheduled days if not yet done */
   remindAt?: string
   category?: ID
   notes?: string
@@ -263,6 +269,12 @@ export interface Goal {
   milestones: Milestone[]
   progress: number // manual 0-100 used when there are no milestones
   status: 'active' | 'done' | 'paused'
+}
+/** Reflections written for one week */
+export interface WeekReview {
+  wins?: string
+  hard?: string
+  next?: string
 }
 export interface DayLog {
   focus?: string
@@ -326,6 +338,7 @@ export type ModuleId =
   | 'goals'
   | 'journal'
   | 'reminders'
+  | 'review'
 
 export type WidgetId =
   | 'focus'
@@ -365,7 +378,10 @@ export interface Settings {
   accent: string
   paper: 'cream' | 'sage' | 'blush' | 'mist'
   currency: string
-  weekStart: 0 | 1
+  /** first day of the week: 0 = Sunday, 1 = Monday, 6 = Saturday */
+  weekStart: 0 | 1 | 6
+  /** 12-hour or 24-hour clock; "auto" follows the device */
+  clock: 'auto' | '12' | '24'
   modules: Record<ModuleId, boolean>
   widgets: WidgetPref[]
   calorieGoal: number
@@ -383,6 +399,8 @@ export interface Settings {
   planExtraIncome: number
   incomeCats: string[]
   weightUnit: 'kg' | 'lb'
+  /** workout distances. Body measurements (waist) follow the weight unit: cm with kg, in with lb */
+  distanceUnit: 'km' | 'mi'
   notify: NotifySettings
   onboarded: boolean
   /** ms timestamp of the last exported backup */
@@ -426,4 +444,6 @@ export interface Data extends Lists {
   /** weekday (0-6) -> routine id */
   routineSchedule: Record<number, ID | undefined>
   days: Record<DateStr, DayLog>
+  /** the notes you wrote in the weekly review, keyed by the first day of that week */
+  reviews: Record<DateStr, WeekReview>
 }

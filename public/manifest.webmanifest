@@ -1,7 +1,7 @@
 {
   "name": "Life",
   "short_name": "Life",
-  "description": "Your personal life planner \u2014 calendar, tasks, money, meals, fitness, habits and more.",
+  "description": "A private life planner: calendar, tasks, money, meals, fitness, habits and more.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

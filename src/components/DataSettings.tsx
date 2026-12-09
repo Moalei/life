@@ -7,8 +7,9 @@ import { ask, say } from '../lib/dialog'
 import { chooseImportFile, openImport, useImporter } from '../lib/importer'
 import { desktop, isComputerApp, isDesktop, isMac, isMobileApp, type DataInfo, type DesktopConfig, type SyncFile } from '../lib/platform'
 import { ago } from '../lib/reminders'
+import { fmtStamp } from '../lib/date'
 
-export const fmtWhen = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+export const fmtWhen = (ms: number) => fmtStamp(ms)
 const fmtSize = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`)
 
 /** Preview a backup and choose how to bring it in. Opened with openImport(). */
@@ -145,7 +146,7 @@ export function DataCard() {
         <p className="muted small">
           {isDesktop
             ? `Everything is saved on this ${isMobileApp ? 'phone' : 'computer'} as you go. Nothing is sent anywhere. Life also keeps a daily copy for the last 30 days.${isMobileApp ? ' Uninstalling the app erases them, so export a backup now and then.' : ''}`
-            : 'Everything is stored privately in this browser on this device — nothing is sent anywhere. Export backups regularly: clearing your browser data erases Life’s data too.'}
+            : 'Everything is stored privately in this browser on this device, and nothing is sent anywhere. Export backups regularly: clearing your browser data erases Life’s data too.'}
         </p>
 
         <div className="data-block">
@@ -214,10 +215,10 @@ export function DataCard() {
             <button
               className="btn"
               onClick={async () => {
-                if (await ask({ title: 'Load sample data?', message: 'Life will be filled with an example week so you can explore. This replaces your current data — you can undo it right after.', confirm: 'Load sample data' })) loadDemo()
+                if (await ask({ title: 'Load sample data?', message: 'Life will be filled with an example week so you can explore. This replaces your current data, but you can undo it right after.', confirm: 'Load sample data' })) loadDemo()
               }}
             >
-              <Icon name="sparkle" size={15} /> Load sample data
+              <Icon name="layers" size={15} /> Load sample data
             </button>
             <button
               className="btn btn-danger"
@@ -265,7 +266,7 @@ export function DesktopCard() {
     const f = await desktop.pickFolder()
     if (!f) return
     await change({ syncFolder: f })
-    say('Sync folder set — a copy of your data is kept there as you work.')
+    say('Sync folder set. A copy of your data is kept there as you work.')
   }
 
   const importFrom = async (f: SyncFile) => {
@@ -301,7 +302,7 @@ export function DesktopCard() {
         <div className="data-block">
           <h4>Sync folder</h4>
           <p className="muted small">
-            Pick a folder your computers share — OneDrive, Dropbox, Google Drive, a network drive or a USB stick. Each computer keeps an up-to-date copy of its data there (it never
+            Pick a folder your computers share, like OneDrive, Dropbox, Google Drive, a network drive or a USB stick. Each computer keeps an up-to-date copy of its data there (it never
             overwrites another computer’s copy). When another computer has saved newer data, Life offers to bring it in when it starts, or you can import it below.
           </p>
           {cfg.syncFolder ? (

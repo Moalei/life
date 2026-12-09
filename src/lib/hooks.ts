@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store'
 import type { Account, DateStr, Habit, Transaction } from '../types'
 import { addDays, todayStr, weekday } from './date'
+import { say } from './dialog'
 
 export function useMoney() {
   const currency = useStore((s) => s.settings.currency)
@@ -55,6 +56,23 @@ export function habitStreak(h: Habit, logs: DateStr[], today: DateStr) {
     d = addDays(d, -1)
   }
   return n
+}
+
+const STREAK_MILESTONES = [7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000]
+
+/** Check a habit off (or back on), and say a word when today's check-in makes a round streak */
+export function useCheckHabit() {
+  const toggle = useStore((s) => s.toggleHabit)
+  return useCallback(
+    (h: Habit, date: DateStr) => {
+      const before = useStore.getState().habitLogs[h.id] ?? []
+      toggle(h.id, date)
+      if (before.includes(date) || date !== todayStr()) return
+      const n = habitStreak(h, [...before, date], date)
+      if (STREAK_MILESTONES.includes(n)) say(`That's ${n} in a row for ${h.name}.`)
+    },
+    [toggle],
+  )
 }
 
 export function accountBalance(a: Account, txs: Transaction[]) {
