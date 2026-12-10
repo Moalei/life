@@ -64,7 +64,7 @@ export default function Palette({ onClose, go }: { onClose: () => void; go: (p: 
       <div className="palette" role="dialog" aria-label="Search">
         <input
           autoFocus
-          placeholder="Search tasks, notes, events, recipes… or jump to a page"
+          placeholder="Search or jump to a page…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {

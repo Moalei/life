@@ -9,6 +9,11 @@ import { ask } from '../lib/dialog'
 import { CategoryChips, CategorySelect } from '../components/Categories'
 import { groupByCategory, matchesCategory, useCategories, type CategoryFilter } from '../lib/categories'
 
+// today is the last column, so the grid opens scrolled to it
+const showToday = (el: HTMLDivElement | null) => {
+  if (el) el.scrollLeft = el.scrollWidth
+}
+
 export default function HabitsPage() {
   const { habits, habitLogs } = useStore()
   const weekStart = useStore((s) => s.settings.weekStart)
@@ -69,7 +74,7 @@ export default function HabitsPage() {
         </Card>
       ) : (
         <Card pad={false}>
-          <div className="table-wrap">
+          <div className="table-wrap" ref={showToday}>
             <table className="table habit-table">
               <thead>
                 <tr>

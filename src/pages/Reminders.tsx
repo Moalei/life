@@ -175,7 +175,7 @@ export default function RemindersPage() {
             setTitle('')
           }}
         >
-          <input className="grow" style={{ minWidth: 200 }} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Remind me to… (try “call mom tomorrow 5pm”)" aria-label="Reminder text" />
+          <input className="grow" style={{ minWidth: 200 }} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Try “call mom tomorrow 5pm”" aria-label="Reminder text" />
           <input type="date" style={{ width: 150 }} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" />
           <input type="time" style={{ width: 138 }} value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time" required />
           {cats.length > 0 && (

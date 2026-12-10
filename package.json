@@ -2,7 +2,7 @@
   "name": "life",
   "description": "A private planner for your calendar, reminders, tasks, money, meals, fitness, habits, goals, journal and notes.",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "homepage": "https://github.com/Moalei/life#readme",
   "repository": {

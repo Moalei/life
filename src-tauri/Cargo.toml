@@ -1,6 +1,6 @@
 [package]
 name = "life"
-version = "1.2.0"
+version = "1.2.1"
 description = "Life: a private planner for your calendar, tasks, money, meals, fitness, habits and notes"
 edition = "2021"
 license = "MIT"

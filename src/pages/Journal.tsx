@@ -101,13 +101,13 @@ export default function JournalPage() {
           actions={
             <div className="row gap-s">
               <button className="btn btn-sm" onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">
-                ‹
+                <Icon name="chevL" size={16} />
               </button>
               <button className="btn btn-sm" onClick={() => setDate(today)} disabled={date === today}>
                 Today
               </button>
               <button className="btn btn-sm" onClick={() => setDate(addDays(date, 1))} aria-label="Next day">
-                ›
+                <Icon name="chevR" size={16} />
               </button>
             </div>
           }

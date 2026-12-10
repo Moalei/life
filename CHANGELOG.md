@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+- The top bar on phones and narrow windows is vertically centered again. The Android app keeps its tighter spacing.
+- Tapping no longer flashes a blue box, and rows and buttons no longer stay highlighted after a tap.
+- Habits opens with today in view, habit names stay put as you scroll back, and the grid follows the card's corners.
+- Dialogs dim the whole screen, not just the middle of the page.
+- No stray line under the search box, placeholders that fit a phone, matching arrow buttons in Journal, and sample
+  data opens at the top of Today.
+
 ## 1.2.0
 
 **Money becomes a full financial center**

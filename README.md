@@ -169,7 +169,7 @@ npm run android:build    # Android APK -> src-tauri/gen/android/app/build/output
 npm run package          # everything for a release -> ./release (portable exe, web zip, source zip)
 ```
 
-Pushing a tag like `v1.2.0` to GitHub runs `.github/workflows/release.yml`, which builds the Windows portable
+Pushing a tag like `v1.2.1` to GitHub runs `.github/workflows/release.yml`, which builds the Windows portable
 exe + installer, the Mac .dmg + zipped app (a Mac app can only be built on a Mac, so this is the way to get one
 from Windows or Linux) and the Linux AppImage + .deb, and attaches them to the release. Bump `version` in
 `package.json` first (the desktop app reads it from there).

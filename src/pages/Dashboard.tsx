@@ -196,6 +196,7 @@ export default function Dashboard({ go }: { go: (p: string) => void }) {
               onClick={() => {
                 loadDemo()
                 patchSettings({ name: name.trim(), modules: picked })
+                document.querySelector('.main')?.scrollTo(0, 0)
               }}
             >
               Look around with sample data
